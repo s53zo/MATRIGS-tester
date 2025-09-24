@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Matrigs Measurements Dashboard</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #151821; --panel2: #1b1f2a; --text: #e6e7eb; --muted: #9aa3b2;
+    --accent: #5cc8ff; --good: #47d16c; --warn: #ffcc66; --bad: #ff6b6b; --chip:#222739;
+  }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.45 Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; }
+  .app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+  header { background: linear-gradient(180deg, #151821, #11141b);
+    padding: 12px 16px; border-bottom: 1px solid #222635; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  header .title { font-weight: 700; letter-spacing: .2px; }
+  header .spacer { flex: 1; }
+  header .control { display:flex; align-items:center; gap:8px; background: var(--panel2); border:1px solid #262b3a; padding:6px 10px; border-radius: 10px; }
+  header input[type=file] { color: var(--muted); }
+  .main { display:grid; grid-template-columns: 300px 1fr; min-height:0; }
+  .sidebar { border-right:1px solid #222635; background: var(--panel); padding:12px; overflow:auto; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { background: var(--chip); color:#c8d0e0; padding:6px 10px; border-radius:999px; border:1px solid #2a2f3f; cursor:pointer; user-select:none; }
+  .chip.active { outline: 2px solid var(--accent); color: var(--text); }
+  .section { margin-bottom: 16px; }
+  .section h3 { font-size: 12px; text-transform: uppercase; letter-spacing:.09em; color: var(--muted); margin:8px 0; }
+  .search { width:100%; padding:8px 10px; background: var(--panel2); border:1px solid #262b3a; color: var(--text); border-radius: 10px; }
+  .list { margin-top:8px; display:flex; flex-direction:column; gap:6px; }
+  .item { padding:8px 10px; border-radius:10px; background: var(--panel2); border:1px solid #262b3a; cursor:pointer; }
+  .item small { color: var(--muted); }
+  .item.active { outline: 2px solid var(--accent); }
+  .content { padding: 12px; overflow:auto; }
+  .toolbar { display:flex; gap:12px; align-items:center; padding: 8px 0; flex-wrap: wrap; }
+  .muted { color: var(--muted); }
+  #plot { min-height: 520px; border:1px solid #222635; border-radius: 12px; background: var(--panel); }
+  .cards { display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:12px; margin-top:12px; }
+  .card { background: var(--panel); border:1px solid #222635; border-radius: 12px; padding: 10px 12px; }
+  .card h4 { margin: 0 0 6px; font-size: 14px; }
+  .pill { font-size:12px; padding:2px 8px; border-radius:999px; border:1px solid #2a2f3f; background:#222739; color:#c8d0e0; }
+  .ok { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  canvas.spark { width:100%; height:64px; display:block; margin-top:8px; }
+  .overview { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .ov-item { background: var(--panel); border:1px solid #222635; border-radius: 12px; padding: 10px 12px; cursor:pointer; }
+  .ov-item h4 { margin:0 0 6px; font-size:14px; }
+  .ov-meta { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .hidden { display:none !important; }
+  table { width:100%; border-collapse: collapse; }
+  th, td { padding:6px 8px; border-bottom:1px solid #222635; text-align:left; }
+  th { color: var(--muted); font-weight:600; }
+  .btn { display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:8px; background:var(--panel2); border:1px solid #262b3a; color:var(--text); cursor:pointer; text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title">Matrigs Measurements Dashboard</span></div>
+    <div class="control">
+      <input id="file" type="file" accept=".jsonl,.txt"/>
+    </div>
+    <div class="control">
+      <label>Device metadata (optional):</label>
+      <input id="meta" type="file" accept=".txt,.list,.csv,.json"/>
+    </div>
+    <div class="control">
+      <label>Gap (min)</label>
+      <input id="gap" type="number" value="15" min="1" max="180" style="width:70px;background:transparent;border:0;color: var(--text);"/>
+    </div>
+    <div class="control">
+      <div>Envelope</div>
+      <div class="chips">
+        <div id="env10" class="chip active">±10%</div>
+        <div id="envsd" class="chip">±1σ</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="muted">Open locally • No server</div>
+  </header>
+
+  <div class="main">
+    <div class="sidebar">
+      <div class="section">
+        <div class="chips">
+          <div class="chip active" data-tab="overview">Overview</div>
+          <div class="chip" data-tab="ant">Antennas</div>
+          <div class="chip" data-tab="ab">AB Overview</div>
+        </div>
+      </div>
+      <div class="section">
+        <h3>Band (antennas only)</h3>
+        <div id="bands" class="chips"></div>
+      </div>
+      <div class="section only-list">
+        <h3>Antennas</h3>
+        <input id="search" class="search" placeholder="Filter by antenna name"/>
+        <div id="list" class="list"></div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="toolbar">
+        <div id="picked" class="muted">Looking for measure.jsonl in this folder…</div>
+        <div id="abBandCtl" class="chips hidden"><div class="chip active" data-abband="ALL">ALL bands</div></div>
+      </div>
+      <div id="overview" class="overview" style="display:none"></div>
+      <div id="plot"></div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
+<script>
+const YMAX = 3.0;
+
+const state = {
+  data: [], bands: new Set(), bandFilter: new Set(), envMode:'pct', gapMin:15,
+  byPath: new Map(), sessions: new Map(), selection:null, tab:'overview',
+  antennaNames: new Set(), abNames: new Set(),
+};
+
+const $ = (s)=>document.querySelector(s); const $$=(s)=>Array.from(document.querySelectorAll(s));
+const fmtDate = s => new Date(s).toISOString().replace('T',' ').replace('Z','Z');
+const rClamp = v => Math.min(v, YMAX);
+
+function groupByPath(rows){ const m=new Map(); for(const r of rows){ const k=r.path; if(!m.has(k))m.set(k,[]); m.get(k).push(r);} for(const a of m.values()) a.sort((x,y)=>x.ts.localeCompare(y.ts)); return m; }
+function clusterSessions(byPath, gapMin){ const out=new Map(), gapMs=gapMin*60*1000;
+  for(const [p,rows] of byPath.entries()){ const sess=[]; let cur=[], last=0; for(const r of rows){ const t=Date.parse(r.ts);
+      if(!cur.length || t-last<=gapMs){ cur.push(r); last=t; } else { sess.push({start:cur[0].ts, rows:cur}); cur=[r]; last=t; } }
+    if(cur.length) sess.push({start:cur[0].ts, rows:cur}); out.set(p,sess);} return out; }
+function pickBaselineSessions(s){ const sorted=[...s].sort((a,b)=>a.start.localeCompare(b.start)); return sorted.slice(0,5); }
+
+function isAntenna(dest, path){
+  if(state.antennaNames.has(dest)) return true;
+  if(state.abNames.has(dest)) return false;
+  if(dest && dest.startsWith('AB-')) return false;
+  if(dest && dest.startsWith('A')) return true;
+  if(path && / -> ([^:]+):\w+$/.test(path)){ const dev = path.match(/ -> ([^:]+):/)[1]; if(state.antennaNames.has(dev)) return true; }
+  return false;
+}
+function isAB(dest){ if(state.abNames.has(dest)) return true; return dest && dest.startsWith('AB-'); }
+
+function antennaRowsOnly(){ return state.data.filter(r=> isAntenna(r.destination||'', r.path)); }
+function antennaBands(){ return Array.from(new Set(antennaRowsOnly().map(r=>r.band))).sort(); }
+
+function renderBands(){
+  const c=$('#bands'); c.innerHTML='';
+  const bands=antennaBands();
+  for(const b of bands){
+    const el=document.createElement('div'); el.className='chip'+(state.bandFilter.has(b)?' active':'');
+    el.textContent=b; el.onclick=()=>{ if(state.bandFilter.has(b)) state.bandFilter.delete(b); else state.bandFilter.add(b); renderBands(); rerender(); };
+    c.appendChild(el);
+  }
+}
+
+function buildDeviceSets(){
+  const ant=new Set();
+  for(const r of state.data){ const d=r.destination||''; const a=isAntenna(d,r.path); if(a) ant.add(d); }
+  return {ant:[...ant].sort()};
+}
+
+function renderList(){
+  $('.only-list').style.display = (state.tab==='overview' || state.tab==='ab') ? 'none' : 'block';
+  const list=$('#list'); list.innerHTML=''; const sets=buildDeviceSets();
+  let arr= sets.ant;
+  if(state.search){ const q=state.search.toLowerCase(); arr=arr.filter(x=>(x||'').toLowerCase().includes(q)); }
+  for(const name of arr){
+    const div=document.createElement('div'); div.className='item'+(state.selection===name?' active':'');
+    div.innerHTML=`<div>${name||'(unknown)'}</div>`;
+    div.onclick=()=>{ state.selection=name; state.tab='ant'; renderTabs(); rerender(); window.scrollTo({top:0, behavior:'smooth'}); };
+    list.appendChild(div);
+  }
+}
+
+function renderTabs(){
+  $$('.chip[data-tab]').forEach(x=>x.classList.remove('active'));
+  const el = $(`.chip[data-tab="${state.tab}"]`);
+  if (el) el.classList.add('active');
+}
+
+function computeEnvelope(sessions, baseFreqs){ const tolHz=1000, pts=[];
+  for(const fBase of baseFreqs){ const swrs=[]; for(const s of sessions){ let best=null, bestDf=1e12;
+      for(const r of s.rows){ const df=Math.abs(r.f-fBase); if(df<bestDf && df<=tolHz){ bestDf=df; best=r; } }
+      if(best) swrs.push(rClamp(best.SWR)); }
+    if(swrs.length>=2){ const avg=swrs.reduce((a,b)=>a+b,0)/swrs.length; const sd=Math.sqrt(swrs.reduce((a,b)=>a+(b-avg)*(b-avg),0)/(swrs.length-1)); pts.push({f:fBase, avg, sd}); } }
+  return pts; }
+
+function overflowMarkers(rows){
+  const xs=[], ys=[], texts=[];
+  for(const r of rows){ if(r.SWR>YMAX){ xs.push(r.f || r.ts); ys.push(YMAX); texts.push(`SWR ${r.SWR.toFixed(2)} (> ${YMAX})`); } }
+  if(!xs.length) return null;
+  return { x:xs, y:ys, mode:'markers', name:'> Limit', marker:{size:8, symbol:'triangle-up', color:'#ff6b6b'}, hovertext:texts, hoverinfo:'text' };
+}
+
+function exportCSV(rows, name){
+  const header = ['ts','band','f','SWR','R','X','RL','Zmag','phase','source','destination','path'];
+  const lines = [header.join(',')].concat(rows.map(r=> header.map(k=> (r[k]!==undefined ? String(r[k]).replace(/,/g,'') : '') ).join(',')));
+  const blob = new Blob([lines.join('\\n')], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download = (name||'latest') + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 0);
+}
+
+function renderAntenna(destName){
+  const rows=state.data.filter(r=>(r.destination||'')===destName && (!state.bandFilter.size || state.bandFilter.has(r.band)));
+  if(!rows.length){ Plotly.purge('plot'); $('#picked').textContent='No data for '+destName; $('#cards').innerHTML=''; return; }
+  const byPath=groupByPath(rows); const sess=clusterSessions(byPath, state.gapMin);
+  const entries=[...sess.entries()].sort((a,b)=>b[1].reduce((n,s)=>n+s.rows.length,0)-a[1].reduce((n,s)=>n+s.rows.length,0));
+  const first = entries[0];
+  if(!first){ Plotly.purge('plot'); $('#picked').textContent='No sessions for '+destName; $('#cards').innerHTML=''; return; }
+  const [path, sessions]=first; const baseline=pickBaselineSessions(sessions); const base0=baseline[0];
+  if(!base0){ Plotly.purge('plot'); $('#picked').textContent='No baseline for '+destName; $('#cards').innerHTML=''; return; }
+  const baseRows = [...base0.rows].sort((a,b)=>a.f-b.f);
+  const baseFreqs=baseRows.map(r=>r.f); const env=computeEnvelope(baseline, baseFreqs);
+  const traces=[];
+  if(env.length){ const x=env.map(p=>p.f), avg=env.map(p=>rClamp(p.avg));
+    let upper, lower; if(state.envMode==='pct'){ upper=avg.map(v=>rClamp(v*1.10)); lower=avg.map(v=>Math.max(0, rClamp(v*0.90))); } 
+    else { upper=env.map(p=>rClamp(p.avg+p.sd)); lower=env.map(p=>Math.max(0, rClamp(p.avg-p.sd))); }
+    traces.push({ x:x.concat([...x].reverse()), y:upper.concat([...lower].reverse()), mode:'lines', fill:'toself', name: state.envMode==='pct'?'Envelope (±10%)':'Envelope (±1σ)', line:{width:0}, hoverinfo:'skip', opacity:0.25 });
+    traces.push({ x, y:avg, mode:'lines', name:'Mean (oldest 5)', line:{width:1.5} });
+  }
+  traces.push({ x: baseRows.map(r=>r.f), y: baseRows.map(r=>rClamp(r.SWR)), mode:'lines', name:'Baseline (oldest)', line:{width:2} });
+  const ov1 = overflowMarkers(baseRows); if(ov1) traces.push(ov1);
+  const newer=sessions.filter(s=>s!==base0);
+  for(const s of newer){ const pts=s.rows.filter(r=>state.bandFilter.size?state.bandFilter.has(r.band):true);
+    traces.push({ x:pts.map(r=>r.f), y:pts.map(r=>rClamp(r.SWR)), mode:'markers', name:'Batch '+fmtDate(s.start).slice(0,16)+'Z', marker:{size:5, opacity:0.8} });
+    const ov = overflowMarkers(pts); if(ov) traces.push(ov);
+  }
+  traces.push({ x:[Math.min(...baseRows.map(r=>r.f)), Math.max(...baseRows.map(r=>r.f))], y:[YMAX,YMAX], mode:'lines', name:`Limit ${YMAX}`, line:{width:3, color:'#ff6b6b'} });
+
+  Plotly.newPlot('plot', traces, { paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
+    margin:{t:24,r:18,b:48,l:54}, xaxis:{title:'Frequency (Hz)', gridcolor:'#222635', zeroline:false},
+    yaxis:{title:'SWR', gridcolor:'#222635', rangemode:'tozero', range:[0, YMAX]},
+    legend:{orientation:'h', y:1.08, bgcolor:'rgba(0,0,0,0)'} },
+    {displayModeBar:true, responsive:true});
+  $('#picked').innerHTML = `<b>${destName}</b> · ${entries.length} path variant(s) · ${sessions.length} session(s)`;
+
+  // ---- Latest measurements panel ----
+  const cards=$('#cards'); cards.innerHTML='';
+  const sessionsAsc=[...sessions].sort((a,b)=>a.start.localeCompare(b.start));
+  const latest = sessionsAsc[sessionsAsc.length-1];
+  if(latest){
+    const sorted = [...latest.rows].sort((a,b)=>a.f-b.f);
+    const minSWR = Math.min(...sorted.map(r=>r.SWR));
+    const minRow = sorted.find(r=>r.SWR===minSWR);
+    const maxSWR = Math.max(...sorted.map(r=>r.SWR));
+    const maxRow = sorted.find(r=>r.SWR===maxSWR);
+    const medianSWR = sorted[Math.floor(sorted.length/2)].SWR;
+
+    const c1 = document.createElement('div'); c1.className='card';
+    c1.innerHTML = `<h4>Latest session</h4>
+      <div class="muted">Start: ${fmtDate(latest.start)} · Points: ${sorted.length}</div>
+      <div>Min SWR: <b>${minSWR.toFixed(2)}</b> @ <b>${minRow?minRow.f:''}</b> Hz</div>
+      <div>Median SWR: <b>${medianSWR.toFixed(2)}</b></div>
+      <div>Max SWR: <b>${maxSWR.toFixed(2)}</b>${maxRow?` @ <b>${maxRow.f}</b> Hz`:''}</div>
+      <div style="margin-top:8px;"><a href="#" id="dlcsv" class="btn">Download latest CSV</a></div>`;
+    cards.appendChild(c1);
+
+    const c2 = document.createElement('div'); c2.className='card';
+    c2.innerHTML = `<h4>Latest measurements (preview)</h4>
+      <div class="muted">First 12 by frequency</div>
+      <div style="max-height:240px; overflow:auto;">
+      <table><thead><tr><th>f (Hz)</th><th>SWR</th><th>R</th><th>X</th><th>RL</th><th>Zmag</th><th>phase</th></tr></thead><tbody id="tbl"></tbody></table>
+      </div>`;
+    cards.appendChild(c2);
+
+    const tbl = c2.querySelector('#tbl');
+    for(const r of sorted.slice(0,12)){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.f}</td><td>${r.SWR.toFixed(2)}</td><td>${r.R?.toFixed? r.R.toFixed(1): r.R}</td><td>${r.X?.toFixed? r.X.toFixed(1): r.X}</td><td>${r.RL?.toFixed? r.RL.toFixed(1): r.RL}</td><td>${r.Zmag?.toFixed? r.Zmag.toFixed(1): r.Zmag}</td><td>${r.phase?.toFixed? r.phase.toFixed(1): r.phase}</td>`;
+      tbl.appendChild(tr);
+    }
+
+    c1.querySelector('#dlcsv').onclick = (e)=>{ e.preventDefault(); exportCSV(sorted, `${destName}_latest_${fmtDate(latest.start).replace(/[: ]/g,'_')}`); };
+  }
+}
+
+function renderABAll(){
+  const abRows = state.data.filter(r => isAB(r.destination||''));
+  if(!abRows.length){ Plotly.purge('plot'); $('#picked').textContent='No AB data.'; $('#cards').innerHTML=''; return; }
+  const byPath = groupByPath(abRows);
+  const sessMap = clusterSessions(byPath, state.gapMin);
+  const sessionStarts = Array.from(new Set([].concat(...[...sessMap.values()].map(arr => arr.map(s=>s.start))))).sort();
+  const devices = Array.from(new Set(abRows.map(r => r.destination || '(unknown)'))).sort();
+
+  const abCtl = $('#abBandCtl'); abCtl.classList.remove('hidden'); abCtl.innerHTML='';
+  const btnAll = document.createElement('div'); btnAll.className='chip active'; btnAll.dataset.abband='ALL'; btnAll.textContent='ALL bands'; abCtl.appendChild(btnAll);
+  const bandList = Array.from(new Set(abRows.map(r=>r.band))).sort();
+  for(const b of bandList){ const el = document.createElement('div'); el.className='chip'; el.dataset.abband=b; el.textContent=b; abCtl.appendChild(el); }
+  let chosenBand = 'ALL';
+  abCtl.querySelectorAll('.chip').forEach(el=>{
+    el.onclick = ()=>{ abCtl.querySelectorAll('.chip').forEach(x=>x.classList.remove('active')); el.classList.add('active'); chosenBand = el.dataset.abband; draw(); };
+  });
+
+  function draw(){
+    const z=[]; const text=[];
+    for(const dev of devices){
+      const row = []; const trow=[];
+      for(const sStart of sessionStarts){
+        const t0 = Date.parse(sStart), t1 = t0 + state.gapMin*60*1000;
+        const slice = abRows.filter(r => (r.destination || '')===dev && Date.parse(r.ts)>=t0 && Date.parse(r.ts)<=t1 && (chosenBand==='ALL' || r.band===chosenBand));
+        if(slice.length){
+          if(chosenBand==='ALL'){
+            const byBand = new Map();
+            for(const r of slice){ if(!byBand.has(r.band)) byBand.set(r.band, []); byBand.get(r.band).push(r.SWR); }
+            let worst = 0, worstTxt = [];
+            for(const [band, arr] of byBand.entries()){
+              arr.sort((a,b)=>a-b); const med = arr[Math.floor(arr.length/2)];
+              worst = Math.max(worst, med); worstTxt.push(`${band}: ${med.toFixed(2)}`);
+            }
+            row.push(Math.min(worst, YMAX)); trow.push(worstTxt.join('<br>'));
+          } else {
+            const arr = slice.map(r=>r.SWR).sort((a,b)=>a-b); const med = arr[Math.floor(arr.length/2)];
+            row.push(Math.min(med, YMAX)); trow.push(`${chosenBand}: ${med.toFixed(2)}`);
+          }
+        } else { row.push(null); trow.push(''); }
+      }
+      z.push(row); text.push(trow);
+    }
+
+    const trace = {
+      type:'heatmap', x: sessionStarts, y: devices, z: z, text: text, hoverinfo:'text+x+y',
+      colorscale: [[0,'#1b4d3e'], [0.33,'#3a7c76'], [0.66,'#a6c8ff'], [1,'#ffffff']],
+      colorbar:{ title:'SWR', tickvals:[0,1,2,3], len:0.8 }, zmin:0, zmax:YMAX, hoverongaps:false
+    };
+
+    Plotly.newPlot('plot', [trace], { paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
+      margin:{t:24,r:18,b:48,l:150}, xaxis:{title:'Session start', type:'date', gridcolor:'#222635'},
+      yaxis:{title:'AB device', gridcolor:'#222635'} },
+      {displayModeBar:true, responsive:true});
+    $('#picked').innerHTML = `AB overview • ${devices.length} devices · ${sessionStarts.length} sessions · Band: ${chosenBand}`;
+    $('#cards').innerHTML='';
+  }
+
+  draw();
+}
+
+// ---- Overview with improved sparklines ----
+function renderOverviewSpark(canvas, lastRows, envPoints){
+  const ctx=canvas.getContext('2d');
+  const DPR = window.devicePixelRatio||1;
+  const W=canvas.width = canvas.clientWidth * DPR;
+  const H=canvas.height = canvas.clientHeight * DPR;
+  ctx.scale(DPR, DPR);
+  ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
+  if(!lastRows || lastRows.length<2) return;
+  const sorted = [...lastRows].sort((a,b)=>a.f-b.f);
+  const x0 = Math.min(...sorted.map(r=>r.f)), x1 = Math.max(...sorted.map(r=>r.f));
+  const y0 = 0, y1 = YMAX;
+  const pad=4;
+  const Wc = canvas.clientWidth, Hc = canvas.clientHeight;
+  const X = f => pad + (Wc-2*pad) * ( (f - x0) / (x1 - x0 || 1) );
+  const Y = v => Hc - pad - (Hc-2*pad) * ( (Math.min(v,YMAX) - y0) / (y1 - y0 || 1) );
+
+  // Envelope (faint + mean)
+  if(envPoints && envPoints.length){
+    const xs = envPoints.map(p=>p.f);
+    let upper, lower;
+    const pctMode = document.getElementById('envsd')?.classList.contains('active') ? false : true;
+    if (pctMode){ upper=envPoints.map(p=>rClamp(p.avg*1.10)); lower=envPoints.map(p=>Math.max(0, rClamp(p.avg*0.90))); }
+    else { upper=envPoints.map(p=>rClamp(p.avg+p.sd)); lower=envPoints.map(p=>Math.max(0, rClamp(p.avg-p.sd))); }
+    ctx.fillStyle = 'rgba(140,180,255,0.16)';
+    ctx.beginPath();
+    ctx.moveTo(X(xs[0]), Y(upper[0]));
+    for(let i=1;i<xs.length;i++) ctx.lineTo(X(xs[i]), Y(upper[i]));
+    for(let i=xs.length-1;i>=0;i--) ctx.lineTo(X(xs[i]), Y(lower[i]));
+    ctx.closePath(); ctx.fill();
+
+    // mean line
+    ctx.strokeStyle='rgba(200,220,255,0.7)'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(X(xs[0]), Y(envPoints[0].avg));
+    for(let i=1;i<xs.length;i++) ctx.lineTo(X(xs[i]), Y(envPoints[i].avg));
+    ctx.stroke();
+  }
+
+  // Last session line (thicker) + highlight dots where Δ > 10% of mean or SWR > 2.0
+  ctx.lineWidth=1.8; ctx.strokeStyle='#8fb6ff'; ctx.beginPath();
+  ctx.moveTo(X(sorted[0].f), Y(sorted[0].SWR));
+  for(const r of sorted.slice(1)){ ctx.lineTo(X(r.f), Y(r.SWR)); }
+  ctx.stroke();
+
+  if(envPoints && envPoints.length){
+    for(const r of sorted){
+      // Find nearest env mean
+      let best=null, df=1e12; for(const p of envPoints){ const d=Math.abs(p.f - r.f); if(d<df){ df=d; best=p; } }
+      const dev = best ? Math.abs(r.SWR - best.avg)/Math.max(0.0001, best.avg) : 0;
+      if(dev>0.10 || r.SWR>2.0){
+        ctx.fillStyle = '#a6c8ff'; ctx.beginPath(); ctx.arc(X(r.f), Y(r.SWR), 2.4, 0, Math.PI*2); ctx.fill();
+      }
+    }
+  }
+}
+
+function renderOverview(){
+  const ov=$('#overview'); ov.style.display='grid'; ov.innerHTML='';
+  $('#abBandCtl').classList.add('hidden');
+  const antNames = buildDeviceSets().ant;
+  $('#picked').textContent = `Overview • ${antNames.length} antennas`;
+  for(const dest of antNames){
+    const rows=state.data.filter(r=>(r.destination||'')===dest && (!state.bandFilter.size || state.bandFilter.has(r.band)));
+    if(!rows.length) continue;
+    const byPath=groupByPath(rows); const sess=clusterSessions(byPath, state.gapMin);
+    const allSess=[].concat(...[...sess.values()]); if(!allSess.length) continue;
+    const asc = [...allSess].sort((a,b)=>a.start.localeCompare(b.start));
+    const baseline = pickBaselineSessions(asc);
+    let env=null; if(baseline.length){ const base0 = baseline[0]; const baseFreqs = base0.rows.map(r=>r.f).sort((a,b)=>a-b); env = computeEnvelope(baseline, baseFreqs); }
+    const last = asc[asc.length-1];
+    const swrMin=Math.min(...last.rows.map(r=>r.SWR)); const at=last.rows.find(r=>r.SWR===swrMin)?.f;
+    const card=document.createElement('div'); card.className='ov-item'; card.onclick=()=>{ state.selection=dest; state.tab='ant'; renderTabs(); rerender(); window.scrollTo({top:0, behavior:'smooth'}); };
+    const name = document.createElement('h4'); name.textContent = dest; card.appendChild(name);
+    const meta = document.createElement('div'); meta.className='ov-meta';
+    meta.innerHTML = `<span class="pill">Min SWR <b>${swrMin.toFixed(2)}</b>${at?` @ ${at} Hz`:''}</span> <span class="pill">Last: ${fmtDate(last.start)}</span>`;
+    card.appendChild(meta);
+    const canvas = document.createElement('canvas'); canvas.className='spark'; card.appendChild(canvas);
+    ov.appendChild(card);
+    requestAnimationFrame(()=> renderOverviewSpark(canvas, last.rows, env));
+  }
+  Plotly.purge('plot'); $('#cards').innerHTML='';
+}
+
+function rerender(){
+  if(state.tab==='overview'){ renderOverview(); return; } else { $('#overview').style.display='none'; }
+  if(state.tab==='ab'){ renderABAll(); return; }
+  if(!state.selection){ Plotly.purge('plot'); $('#picked').textContent='Pick an antenna on the left.'; $('#cards').innerHTML=''; return; }
+  renderAntenna(state.selection);
+}
+
+// ---- Loaders ----
+async function tryAutoload(){
+  try{
+    const resp = await fetch('measure.jsonl', {cache:'no-store'});
+    if(!resp.ok) throw new Error('not ok');
+    const text = await resp.text();
+    const lines = text.split(/\r?\n/).filter(x=>x.trim().length);
+    const rows=[]; for(const ln of lines){ try{ rows.push(JSON.parse(ln)); }catch{} }
+    if(!rows.length) throw new Error('empty');
+    for(const r of rows){ r.f=+r.f; r.SWR=+r.SWR; if(isAntenna(r.destination||'', r.path)) state.bands.add(r.band); }
+    state.data=rows; state.byPath=groupByPath(rows); state.sessions=clusterSessions(state.byPath, state.gapMin);
+    renderBands(); renderList(); renderTabs(); $('#picked').textContent = `Autoloaded ${rows.length} rows • ${state.byPath.size} paths`; rerender();
+  } catch(err){
+    $('#picked').textContent = 'Autoload failed (no measure.jsonl here). Use the file picker.';
+  }
+}
+
+$('#file').addEventListener('change', async (e)=>{
+  const f=e.target.files[0]; if(!f) return;
+  const text=await f.text(); const lines=text.split(/\r?\n/).filter(x=>x.trim().length);
+  const rows=[]; for(const ln of lines){ try{ rows.push(JSON.parse(ln)); }catch{} }
+  for(const r of rows){ r.f=+r.f; r.SWR=+r.SWR; if(isAntenna(r.destination||'', r.path)) state.bands.add(r.band); }
+  state.data=rows; state.byPath=groupByPath(rows); state.sessions=clusterSessions(state.byPath, state.gapMin);
+  renderBands(); renderList(); renderTabs(); $('#picked').textContent = `Loaded ${rows.length} rows • ${state.byPath.size} paths`; rerender();
+});
+
+$('#meta').addEventListener('change', async (e)=>{
+  const f=e.target.files[0]; if(!f) return; const text=await f.text();
+  let ant=new Set(), ab=new Set(), hit=false;
+  try{
+    const obj=JSON.parse(text);
+    if(Array.isArray(obj.antenna_names)) { obj.antenna_names.forEach(x=>ant.add(x)); hit=true; }
+    if(Array.isArray(obj.ab_names))      { obj.ab_names.forEach(x=>ab.add(x));     hit=true; }
+    if(!hit && typeof obj==='object'){ Object.keys(obj).forEach(k=>ant.add(k)); hit=true; }
+  }catch{ /* not JSON */ }
+  if(!hit){
+    text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach(line=>{
+      if(line.startsWith('AB-')) ab.add(line); else ant.add(line);
+    });
+  }
+  state.antennaNames=ant; state.abNames=ab;
+  state.bands = new Set(antennaBands());
+  renderBands(); renderList(); rerender();
+});
+
+$('#gap').addEventListener('input', (e)=>{ state.gapMin=Math.max(1,Math.min(180,+e.target.value||15)); state.sessions=clusterSessions(state.byPath, state.gapMin); rerender(); });
+$('#env10').onclick=()=>{ document.getElementById('env10').classList.add('active'); document.getElementById('envsd').classList.remove('active'); state.envMode='pct'; rerender(); };
+$('#envsd').onclick=()=>{ document.getElementById('envsd').classList.add('active'); document.getElementById('env10').classList.remove('active'); state.envMode='sd'; rerender(); };
+
+$('#search').addEventListener('input',(e)=>{ state.search=e.target.value; renderList(); });
+
+$$('.chip[data-tab]').forEach(el=>{
+  el.onclick=()=>{ $$('.chip[data-tab]').forEach(x=>x.classList.remove('active')); el.classList.add('active');
+    state.tab=el.dataset.tab; if(state.tab!=='overview' && state.tab!=='ab' && !state.selection){ renderList(); } rerender(); };
+});
+
+window.addEventListener('load', tryAutoload);
+</script>
+</body>
+</html>
