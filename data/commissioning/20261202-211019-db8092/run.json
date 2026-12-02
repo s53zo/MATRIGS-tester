@@ -1,0 +1,11 @@
+{
+  "start": "2026-12-02T20:10:19Z",
+  "state": "finished",
+  "errors": [],
+  "writes": 36,
+  "endpoints": [
+    "A1-80:1"
+  ],
+  "settle_ms": 100,
+  "end": "2026-12-02T20:10:26Z"
+}

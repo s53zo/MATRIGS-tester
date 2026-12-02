@@ -193,10 +193,10 @@ class MqttBus:
         self.debug = debug
         self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, protocol=mqtt.MQTTv5)
         self.client.on_message = self._on_message
-        self.client.connect(host, port)
-        self.client.loop_start()
         self.status_cache: Dict[str, Dict] = {}
         self.rr_waiters: Dict[str, Any] = {}
+        self.client.connect(host, port)
+        self.client.loop_start()
         self.client.subscribe("matrigs/0/dt/+/d/+")
         self.client.subscribe(Analyzer.DATA_TOPIC)
         boot_deadline = time.time() + 1.0
@@ -368,7 +368,7 @@ class SwitchController:
     
     
     
-    def set_rtx_frequency(self, source_uid: str, band: str, freq: int):
+    def set_rtx_frequency(self, source_uid: str, band: str, freq: int, *, set_band: bool = True):
             """Publishes the BANDS and F commands to an RTX device."""
 
             if self.debug:
@@ -376,7 +376,8 @@ class SwitchController:
 
             # 1. Set the band on the RTX topic
             band_topic = f"matrigs/0/dt/RTX/d/{source_uid}/p:set/BANDS"
-            self.bus.client.publish(band_topic, band)
+            if set_band:
+                self.bus.client.publish(band_topic, band)
 
             # 2. Set the frequency on the RTX topic
             freq_topic = f"matrigs/0/dt/RTX/d/{source_uid}/p:set/F"

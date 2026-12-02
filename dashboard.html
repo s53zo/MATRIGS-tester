@@ -50,6 +50,12 @@
   th, td { padding:6px 8px; border-bottom:1px solid #222635; text-align:left; }
   th { color: var(--muted); font-weight:600; }
   .btn { display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:8px; background:var(--panel2); border:1px solid #262b3a; color:var(--text); cursor:pointer; text-decoration:none; }
+  .daily { max-width: 1000px; margin:auto; padding: 18px clamp(14px,4vw,48px) 60px; }
+  .daily header {border-left:4px solid #67dfcf;} .daily h1 {font-size:clamp(23px,4vw,36px);margin:0;} .daily h2 {margin-top:32px;} .daily .card strong {font-size:30px;color:#67dfcf;} .daily details {padding:8px 10px;border-bottom:1px solid #303747;} .daily summary {cursor:pointer;} .daily summary span,.daily figcaption {color:#b4c3d4;} .daily summary span {margin-left:10px;} .daily .route {overflow-wrap:anywhere;color:#b4c3d4;} .daily figure {margin:12px 0;} .daily svg {max-width:640px;width:100%;} .daily svg text {fill:#b4c3d4;font-size:12px;} .daily details {overflow-x:auto;} .daily .cards {grid-template-columns:repeat(auto-fit,minmax(170px,1fr));}
+  .daily-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:28px; }
+  .daily .group > summary {font-weight:650; padding:6px 0;}
+  .daily footer {padding:24px 0;} .daily a {color:var(--accent);}
+  @media(max-width:800px){.daily-grid {grid-template-columns:1fr;gap:0;}}
 </style>
 </head>
 <body>

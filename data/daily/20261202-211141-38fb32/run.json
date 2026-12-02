@@ -1,0 +1,16 @@
+{
+  "start": "2026-12-02T20:11:41Z",
+  "state": "finished",
+  "errors": [],
+  "writes": 225,
+  "endpoints": [
+    "A1-80:1",
+    "A1-20:1",
+    "LOAD-2KA:1",
+    "AB-AMP-A:1",
+    "AB-AMP-A:2",
+    "AB-A1-80:TX"
+  ],
+  "settle_ms": 100,
+  "end": "2026-12-02T20:12:37Z"
+}
