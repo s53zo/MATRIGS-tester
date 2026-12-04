@@ -64,6 +64,62 @@ def archive(folder, jobs, rows, *, day="2026-02-01", plan=None, meta=None):
 
 
 class RFEvidenceTests(unittest.TestCase):
+    def test_cards_group_only_identical_sections_and_matching_frequencies(self):
+        jobs = [job(ep, "checkpoint") for ep in ("A:2", "B:2", "C:2")]
+        shared = ["Contact S:1 → S:A"]
+        cases = [
+            dict(
+                j,
+                frequency=FREQUENCY,
+                swr=3,
+                repeat=3,
+                controls=[],
+                narrowed=True,
+                suspects=shared.copy(),
+            )
+            for j in jobs[:2]
+        ]
+        cases.append(dict(cases[0], frequency=FREQUENCY + 1))
+        previous = dict(
+            isolation=[
+                dict(
+                    jobs[2],
+                    frequency=FREQUENCY,
+                    swr=3,
+                    repeat=3,
+                    controls=[],
+                    narrowed=True,
+                    suspects=["Termination C:2"],
+                )
+            ]
+        )
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work) / "test"
+            meta = archive(
+                folder,
+                jobs,
+                [row(jobs[2], 1.2)],
+                plan=dict(coverage_targets=[]),
+                meta=dict(covered=[], unchecked=[], isolation=cases),
+            )
+            # The passing route uses a different switch, so it cannot clear S.
+            plan = json.loads((folder / "plan.json").read_text())
+            j = plan["jobs"][2]
+            j["path"] = ["VNA-RE:A", "T:1", "T:A", "C:2"]
+            previous["isolation"][0]["path"] = j["path"]
+            (folder / "plan.json").write_text(json.dumps(plan))
+            (folder / "measure.jsonl").write_text(json.dumps(row(j, 1.2)))
+            summary = summarize(folder, meta, {}, previous)
+            cards = [g["card"] for g in summary["issues"] if "card" in g]
+            self.assertEqual(len(cards), 2)
+            card = next(c for c in cards if c["frequency"] == FREQUENCY)
+            self.assertEqual(card["endpoints"], ["A:2", "B:2"])
+            self.assertIn("S", card["devices"])
+            self.assertEqual(card["strength"], "Isolated to one component")
+            self.assertIn("1.200", summary["later_passes"][0]["card"]["later"])
+            previous["isolation"][0]["frequency"] += 1
+            self.assertFalse(summarize(folder, meta, {}, previous)["later_passes"])
+
     def test_in_limit_crossing_refutes_residual_on_same_frequency(self):
         suspect, control = job("A:1", "checkpoint"), job("LOAD-2KA:1", "reference")
         shared = sorted(components(suspect) & components(control))

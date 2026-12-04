@@ -31,6 +31,7 @@ from daily_plan import (
     discover_catalog,
     order_visits,
     terminated_input,
+    excluded_selector,
     physical_devices,
     plan,
     settings,
@@ -76,6 +77,7 @@ def save_catalog(path, snapshot):
             tuple(p)
             for field in ("required_measurements", "lost_measurements")
             for p in prior.get(field, ())
+            if not excluded_selector(p[0])
         }
         current = set(map(tuple, snapshot["required_measurements"]))
         snapshot["lost_measurements"] = [list(p) for p in sorted(expected - current)]

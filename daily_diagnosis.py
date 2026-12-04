@@ -4,7 +4,7 @@ from collections import defaultdict
 from math import isfinite
 from statistics import median
 
-from daily_plan import VIRTUAL, uses_bypass
+from daily_plan import VIRTUAL, excluded_selector, uses_bypass
 from measure_v11 import measurement_frequency_supported, utc_now
 from station_errors import AcquisitionError
 
@@ -16,7 +16,7 @@ def components(job):
     via = []
     for right in job["path"]:
         uid = right.split(":")[0]
-        if uid in VIRTUAL:
+        if uid in VIRTUAL or excluded_selector(uid):
             if uid not in via:
                 via.append(uid)
             continue

@@ -204,6 +204,10 @@
         width: min(100%, 440px);
         accent-color: var(--brand);
       }
+      #matrigs-review .fault-card { border-left: 3px solid #bd7825; padding: 6px 12px; margin: 8px 0; }
+      #matrigs-review .fault-card h4 { margin: 3px 0; }
+      #matrigs-review .fault-card p { margin: 5px 0; }
+      #matrigs-review .fault-card small { color: var(--dim); }
       #matrigs-review #mr-issues details {
         margin: 0;
       }
@@ -335,6 +339,7 @@
         flex-wrap: wrap;
         gap: 1px;
       }
+      #mr-list .input-stack { display: grid; align-self: start; }
       #matrigs-review .device-dot {
         display: grid;
         place-items: center;
@@ -601,6 +606,8 @@
             </button>
           </div>
           <div class="summary" id="mr-description"></div>
+          <div id="mr-device-findings"></div>
+          <nav id="mr-inputs" aria-label="Switch inputs" hidden></nav>
           <label class="field" id="mr-route-wrap"
             >Measurement route<select id="mr-route"></select
           ></label>
@@ -789,7 +796,7 @@
 
         function sortedDevices(mode) {
           const direction = get("color-order").value === "red" ? 1 : -1;
-          return Object.entries(catalog.devices).sort(
+          return Object.entries(catalog.devices).filter(([, d]) => !d.inputs).sort(
             ([nameA, a], [nameB, b]) => {
               const type = byName.compare(a.type, b.type);
               const color =
@@ -989,7 +996,7 @@
           get("tip-status").textContent =
             (pass ? "Passthrough · " : "") +
             device.status +
-            (endpoint && endpoint.split(":")[0] !== name
+            (endpoint && endpoint !== name && endpoint.split(":")[0] !== name
               ? " · via " + endpoint
               : "");
           get("tip-reading").textContent =
@@ -1023,7 +1030,21 @@
             count += dots.length;
             const row = document.createElement("div");
             row.className = "group-dots";
-            row.append(...dots);
+            const stacks = new Map();
+            for (const dot of dots) {
+              const parent = catalog.devices[dot.dataset.name].parent;
+              if (!parent) { row.append(dot); continue; }
+              if (!stacks.has(parent)) {
+                const stack = document.createElement("div");
+                stack.className = "input-stack";
+                stacks.set(parent, stack);
+                row.append(stack);
+              }
+              const stack = stacks.get(parent);
+              if (stack.firstChild && byName.compare(dot.dataset.name, stack.firstChild.dataset.name) < 0)
+                stack.prepend(dot);
+              else stack.append(dot);
+            }
             if (label) {
               const group = document.createElement("div"),
                 heading = document.createElement("div");
@@ -1216,13 +1237,28 @@
         };
         function openDevice(name, rid) {
           hideTip();
+          const inputs = catalog.devices[name]?.inputs;
+          if (inputs) name = inputs.find(input => catalog.devices[input].routes.some(choice => choice.id === rid)) || inputs[0];
           selected = name;
+          showDeviceFindings(name);
           const device = catalog.devices[name];
+          const siblings = catalog.devices[device.parent]?.inputs || [];
+          get("inputs").replaceChildren(...siblings.map(input => {
+            const link = document.createElement("a");
+            link.href = "#device=" + encodeURIComponent(input);
+            link.textContent = "Input " + input.split(":")[1];
+            link.style.marginRight = "1em";
+            if (input === name) link.setAttribute("aria-current", "page");
+            return link;
+          }));
+          get("inputs").hidden = siblings.length < 2;
           const pass = device.role === "Passthrough";
           get("devices").hidden = true;
           get("home").hidden = true;
           const hash = "#device=" + encodeURIComponent(name);
-          if (location.hash !== hash)
+          if (inputs && location.hash === "#device=" + encodeURIComponent(device.parent))
+            window.history.replaceState(window.history.state, "", hash);
+          else if (location.hash !== hash)
             window.history.pushState({ fromMatrix: !location.hash }, "", hash);
           get("detail").hidden = false;
           get("form-area").hidden = true;
@@ -1266,6 +1302,7 @@
             .forEach((el) => {
               el.open = false;
             });
+          if (device.parent) get("trend").open = true;
           changeRoute();
         }
         function setRoutes(routes, rid, placeholder = false) {
@@ -1276,7 +1313,7 @@
                 " m · " +
                 port +
                 " · " +
-                (r.endpoint.split(":")[0] === selected
+                (r.endpoint === selected || r.endpoint.split(":")[0] === selected
                   ? r.role
                   : "via " + r.endpoint) +
                 (r.bypass ? " · TX-B bypass" : "") +
@@ -1516,6 +1553,48 @@
             .querySelectorAll("button")
             .forEach((button) => (button.disabled = occupied));
         }
+        function showDeviceFindings(name) {
+          const last = station?.last;
+          const matches = [...(last?.issues || []), ...(last?.later_passes || [])].filter(issue =>
+            issue.card?.devices.some(id => id === name || id === catalog.devices[name]?.parent ||
+              (!catalog.devices[name]?.parent && id.split(":")[0] === name)));
+          get("device-findings").replaceChildren(...matches.map(issueDetail));
+        }
+        function faultCard(card, evidence) {
+          const article = document.createElement("article");
+          article.className = "fault-card";
+          const heading = document.createElement("h4"), strength = document.createElement("small");
+          strength.textContent = card.later ? "Passed on later check" : card.strength;
+          heading.textContent = card.later ? card.endpoints.join(", ") : card.headline;
+          article.append(strength, heading);
+          const line = text => {
+            const p = document.createElement("p");
+            p.textContent = text;
+            article.append(p);
+          };
+          line(card.endpoints.join(", ") + " · " + khz(card.frequency) + " kHz");
+          line(card.later || card.why);
+          if (!card.later) line("First check · " + card.first);
+          if (card.later) {
+            const history = document.createElement("p");
+            history.textContent = "Earlier finding · " + card.headline + ". " + card.why;
+            evidence.append(history);
+          }
+          if (card.suggestion && catalog.routes[card.suggestion.route]) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = "Review suggested test";
+            button.onclick = () => {
+              const test = card.suggestion;
+              openDevice(test.endpoint.split(":")[0], test.route);
+              openTest(true);
+              get("f").value = test.frequency / 1000;
+            };
+            article.append(button);
+          }
+          article.append(evidence);
+          return article;
+        }
         function issueDetail(issue) {
           const entry = document.createElement("details"),
             title = document.createElement("summary");
@@ -1535,7 +1614,7 @@
                   ? " blocked"
                   : "");
           }
-          title.textContent = issue.title + suffix;
+          title.textContent = issue.card ? "Show readings and paths" : issue.title + suffix;
           entry.append(title);
           for (const row of issue.evidence) {
             const evidence = document.createElement("div");
@@ -1561,7 +1640,7 @@
             }
             entry.append(evidence);
           }
-          return entry;
+          return issue.card ? faultCard(issue.card, entry) : entry;
         }
         function drawOverview() {
           const { active: run, last } = station;
@@ -1625,6 +1704,13 @@
               more.append(title, ...warnings.slice(3).map(issueDetail));
               issues.append(more);
             }
+            if (last?.later_passes?.length) {
+              const past = document.createElement("details"), label = document.createElement("summary");
+              label.textContent = "Earlier findings that passed this check (" + last.later_passes.length + ")";
+              past.append(label, ...last.later_passes.map(issueDetail));
+              issues.append(past);
+            }
+            if (selected && !get("detail").hidden) showDeviceFindings(selected);
             if (last?.no_vna_route?.length) {
               const gap = document.createElement("details"),
                 title = document.createElement("summary");

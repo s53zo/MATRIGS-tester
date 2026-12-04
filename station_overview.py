@@ -5,9 +5,13 @@ import json
 import re
 from collections import Counter
 
-from daily_diagnosis import reconcile_cases
+from daily_plan import excluded_selector
+from daily_diagnosis import components, reconcile_cases, representative
+from daily_plan import uses_bypass
+from measure_v11 import measurement_frequency_supported
 from daily_report import (
     assessment_jobs,
+    filter_selector_results,
     complete,
     finding_description,
     key,
@@ -40,8 +44,122 @@ def failure_group(reason):
     return "error", reason
 
 
-def summarize(folder, meta, current_routes):
+def isolation_card(case, current_routes):
+    endpoint, freq = case["endpoint"], case["frequency"]
+    suspects = set(case["suspects"]) if case.get("narrowed") else set()
+    pins = case["path"]
+    cables = [
+        f"{a} → {b}" for a, b in zip(pins, pins[1:]) if f"Cable {a} → {b}" in suspects
+    ]
+    involved = {endpoint}
+    for component in suspects:
+        for pin in re.findall(r"[\w-]+:[\w-]+", component):
+            if pin == endpoint or component.startswith("Termination "):
+                involved.add(pin)
+            else:
+                involved.add(pin.split(":")[0])
+    strength = "Cause still open"
+    headline = f"Check the route to {endpoint}"
+    why = "The repeated reading triggered a review. The route comparisons did not identify one section."
+    first = f"Repeat the original route to {endpoint} at {freq / 1000:g} kHz."
+    suggestion = None
+    if case.get("criterion") == "reflection":
+        why = "The impedance change repeated. The SWR comparisons cannot locate it."
+    elif case.get("status") == "inconclusive":
+        why = "The readings conflict. No single persistent fault explains the failing and passing paths."
+    if suspects:
+        strength = (
+            "Isolated to one component"
+            if len(suspects) == 1
+            else "Narrowed to a section"
+        )
+        headline = (
+            ("Inspect " + next(iter(suspects)))
+            if len(suspects) == 1
+            else (
+                f"Inspect the branch from {cables[0].split()[0]} to {cables[-1].split()[-1]}"
+                if cables
+                else f"Inspect the shared section on the route to {endpoint}"
+            )
+        )
+        single = next(iter(suspects)) if len(suspects) == 1 else ""
+        if single.startswith("Termination "):
+            name, port = single.split()[1].split(":")
+            headline = f"Check the termination on {name} input {port}"
+        why = (
+            f"The comparisons leave {len(suspects)} possible components on the measured path."
+            if len(suspects) > 1
+            else "Only this component fits the comparisons under a single persistent fault."
+        )
+        crossings = [x for x in case.get("conflicts", []) if x["endpoint"] != endpoint]
+        if crossings:
+            crossing = max(crossings, key=lambda x: len(x["components"]))
+            why += f" The route to {crossing['endpoint']} shared part of the path and passed (SWR {crossing['swr']:.3f})."
+        if cables:
+            first = f"Inspect the jumper and connectors from {cables[-1].split()[0]} to {cables[-1].split()[-1]}."
+        else:
+            first = "Inspect " + ", ".join(sorted(suspects)) + "."
+        if single.startswith("Termination "):
+            first = f"Verify the 50 Ω termination with input {port} inactive."
+        tried = {tuple(pins), *(tuple(c["path"]) for c in case["controls"])}
+        options = []
+        for rid, j in current_routes.items():
+            if (
+                j["kind"] not in {"load-route", "reference", "checkpoint"}
+                or j["band"] != case["band"]
+                or tuple(j["path"]) in tried
+                or not measurement_frequency_supported(
+                    j["endpoint"], freq, kind=j["kind"]
+                )
+            ):
+                continue
+            shared = suspects & components(j)
+            if 0 < len(shared) < len(suspects):
+                options.append(
+                    (
+                        (
+                            j["endpoint"] != endpoint,
+                            -len(shared) * (len(suspects) - len(shared)),
+                            not uses_bypass(j["path"]),
+                            len(j["path"]),
+                            rid,
+                        ),
+                        rid,
+                        j,
+                        shared,
+                    )
+                )
+        if (
+            options
+            and len(suspects) > 1
+            and not any(s.startswith("Termination ") for s in suspects)
+        ):
+            _, rid, j, shared = min(options, key=lambda o: o[0])
+            different = [
+                pin
+                for pin in j["path"]
+                if pin not in pins
+                and pin.partition(":")[0] in {p.partition(":")[0] for p in pins}
+            ]
+            via = f" via {different[-1]}" if different else " on an alternate path"
+            first = f"Measure {j['endpoint']}{via} at {freq / 1000:g} kHz. A pass would clear the shared part. A repeatable high SWR would point back to it."
+            suggestion = dict(route=rid, endpoint=j["endpoint"], frequency=freq)
+    return dict(
+        headline=headline,
+        strength=strength,
+        why=why,
+        first=first,
+        devices=sorted(involved),
+        endpoints=[endpoint],
+        frequency=freq,
+        suggestion=suggestion,
+    )
+
+
+def summarize(folder, meta, current_routes, previous=None):
     plan = json.loads((folder / "plan.json").read_text())
+    meta = dict(meta)
+    filter_selector_results(plan, meta)
     damage = []
     measured = records(folder, warnings=damage)
     groups = {}
@@ -93,8 +211,11 @@ def summarize(folder, meta, current_routes):
             for row in valid.values():
                 rf_findings.extend(point_findings(job, row, limit))
 
+    isolated = {(key(c), c["frequency"]) for c in meta.get("isolation", [])}
     for item in rf_findings:
-        if item["status"] == "cleared":
+        if excluded_selector(item["endpoint"]) or item["status"] == "cleared":
+            continue
+        if item["status"] == "confirmed" and (key(item), item["frequency"]) in isolated:
             continue
         category = "rf"
         title = item["endpoint"] + " · " + item["criterion"]
@@ -138,8 +259,17 @@ def summarize(folder, meta, current_routes):
                 f'{len(meta["unchecked"])} devices unchecked',
                 ", ".join(meta["unchecked"]),
             )
+        sections = {}
         for case in meta.get("isolation", []):
-            title = case["endpoint"].split(":")[0] + " · fault isolation"
+            identity = (
+                case["band"],
+                case["frequency"],
+                tuple(sorted(case["suspects"])) if case["narrowed"] else key(case),
+            )
+            title = sections.setdefault(
+                identity,
+                f"{case['endpoint']} · {case['frequency']/1000:g} kHz · fault isolation {len(sections)+1}",
+            )
             job = dict(endpoint=case["endpoint"], band=case["band"], path=case["path"])
             detail = f'Original SWR {case["swr"]:.3f}, repeat {case["repeat"]:.3f}. '
             if case.get("note"):
@@ -153,7 +283,14 @@ def summarize(folder, meta, current_routes):
                 )
             else:
                 detail += "The available controls could not separate the components on this route."
-            finding("rf", title, detail, job, case["frequency"])
+            finding("rf", title, detail + " " + " → ".join(case["path"]), job, case["frequency"])
+            group = groups["rf", title]
+            if "card" not in group:
+                group["card"] = isolation_card(case, current_routes)
+            card = group["card"]
+            if case["endpoint"] not in card["endpoints"]:
+                card["endpoints"].append(case["endpoint"])
+                card["devices"].append(case["endpoint"])
             for other in case.get("other_high_paths", []):
                 text = (
                     f'Same termination on another path · SWR {other["swr"]:.3f}, repeat {other["repeat"]:.3f} · '
@@ -218,11 +355,50 @@ def summarize(folder, meta, current_routes):
         groups.values(),
         key=lambda g: (
             priorities.index(g["category"]),
+            {"Isolated to one component": 0, "Narrowed to a section": 1}.get(
+                g.get("card", {}).get("strength"), 2
+            ),
             -len(g["evidence"]),
             g["title"],
         ),
     )
+    later_passes = []
+    for case in (previous or {}).get("isolation", []):
+        if (
+            excluded_selector(case["endpoint"])
+            or (key(case), case["frequency"]) in isolated
+        ):
+            continue
+        rows = [
+            r for r in measured.get(key(case), []) if r.get("f") == case["frequency"]
+        ]
+        if not rows or rows[-1].get("kind") not in {
+            "checkpoint",
+            "reference",
+            "load-route",
+        }:
+            continue
+        reading = representative(rows[-1], limit)
+        if reading and reading["SWR"] <= limit:
+            card = isolation_card(case, {})
+            card["later"] = (
+                f"The same route passed at {case['frequency']/1000:g} kHz with SWR {reading['SWR']:.3f} in the latest check."
+            )
+            later_passes.append(
+                dict(
+                    category="history",
+                    title=case["endpoint"],
+                    card=card,
+                    evidence=[
+                        dict(
+                            text=f"Earlier SWR {case['swr']:.3f}, repeat {case['repeat']:.3f}. "
+                            + " → ".join(case["path"])
+                        )
+                    ],
+                )
+            )
     return dict(
+        later_passes=later_passes,
         start=meta["start"],
         end=meta.get("end"),
         measured=totals["measured"],

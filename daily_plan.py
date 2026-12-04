@@ -1,6 +1,7 @@
 """Build a repeatable VNA test plan from the station diagram and MQTT inventory."""
 
 import json
+import re
 import subprocess
 import urllib.request
 from itertools import groupby
@@ -25,10 +26,16 @@ BYPASS = "BPF-TX-B-BYPASS"
 DEFAULT_DIAGRAM = "http://10.0.10.9/diagram.xml"
 
 
+def excluded_selector(name):
+    """Station selectors AB-A1, AB-B2, etc. only participate in routing."""
+    return re.fullmatch(r"AB-[AB][0-9]+", name.partition(":")[0]) is not None
+
+
 def terminated_input(devices, endpoint):
     uid, port = endpoint.split(":")
     return (
         uid not in VIRTUAL
+        and not excluded_selector(uid)
         and devices.get(uid, {}).get("type") == "2x1"
         and port in {"1", "2"}
     )
@@ -358,7 +365,11 @@ def discover_catalog(host, port, diagram_url, qualified=frozenset()):
         if SOURCE in g:
             reachable = nx.descendants(g, SOURCE)
             for a, b in g.edges():
-                if a in reachable and a.split(":")[0] not in VIRTUAL:
+                if (
+                    a in reachable
+                    and not excluded_selector(a)
+                    and a.split(":")[0] not in VIRTUAL
+                ):
                     for uid, pair in transitions([a, b]):
                         connections.add((uid, pair))
                         if band_specific(uid):
@@ -456,7 +467,11 @@ def discover_catalog(host, port, diagram_url, qualified=frozenset()):
             ]
             exercised.update(transitions(best))
             bands_seen.update((band, u, p) for u, p in transitions(best))
-    planned = sorted(f"{u}:{p}" for u, p in exercised if u not in VIRTUAL)
+    planned = sorted(
+        f"{u}:{p}"
+        for u, p in exercised
+        if not excluded_selector(u) and u not in VIRTUAL
+    )
     catalog = dict(
         created=utc_now(),
         diagram=diagram_url,
@@ -483,7 +498,11 @@ def plan(host, port, diagram_url, qualified):
 
 def physical_devices(job):
     """Devices for which this particular RF path supplies measurement evidence."""
-    return {pin.split(":")[0] for pin in job["path"]} - VIRTUAL - {SOURCE.split(":")[0]}
+    return (
+        {pin.split(":")[0] for pin in job["path"] if not excluded_selector(pin)}
+        - VIRTUAL
+        - {SOURCE.split(":")[0]}
+    )
 
 
 def candidate_routes(manifest):
@@ -815,7 +834,7 @@ def connection_coverage(manifest, jobs):
         (j["band"], f"{u}:{p}")
         for j in jobs
         for u, p in transitions(j["path"])
-        if u not in VIRTUAL
+        if not excluded_selector(u) and u not in VIRTUAL
     }
     scheduled = {pair for _, pair in pairs}
     reachable = (
@@ -938,7 +957,8 @@ def coverage_plan(manifest, candidates, established=frozenset()):
     unroutable = sorted(
         uid
         for uid, device in devices.items()
-        if uid not in goals | VIRTUAL
+        if not excluded_selector(uid)
+        and uid not in goals | VIRTUAL
         and device["type"] not in {"RTX", "VNA"}
         and set(device.get("bands", ())).intersection(("*", *HF))
     )

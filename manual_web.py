@@ -30,6 +30,7 @@ from daily_plan import (
     candidate_routes,
     physical_devices,
     terminated_input,
+    excluded_selector,
     transitions,
     uses_bypass,
 )
@@ -347,7 +348,15 @@ class Measurements:
                 cached = self.summary_cache
                 if cached is None or stamp != cached[0]:
                     try:
-                        result = summarize(folder, meta, self.routes)
+                        previous = next(
+                            (
+                                m
+                                for t, _, m in runs
+                                if t < start and m["state"] == "finished"
+                            ),
+                            None,
+                        )
+                        result = summarize(folder, meta, self.routes, previous)
                     except (ValueError, KeyError, OSError) as exc:
                         # The worker lock and current progress are independent of historical evidence.
                         error = f"Cannot summarize archived run {folder.name}: {exc}"
@@ -476,12 +485,22 @@ class Measurements:
                         and route_key[0].split(":")[0] == uid
                         and not terminated_input(devices, route_key[0])
                     ):
-                        faults.setdefault(uid, "Relay selection unconfirmed")
+                        fault_key = (
+                            route_key[0]
+                            if terminated_input(devices, route_key[0])
+                            and route_key[0].partition(":")[0] == uid
+                            else uid
+                        )
+                        faults.setdefault(fault_key, "Relay selection unconfirmed")
         endpoint_findings = {}
         for finding in findings or ():
             # Use the archived endpoint even when the exact route has since retired.
             if finding["status"] in {"confirmed", "inconclusive"}:
-                uid = finding["endpoint"].partition(":")[0]
+                uid = (
+                    finding["endpoint"]
+                    if terminated_input(devices, finding["endpoint"])
+                    else finding["endpoint"].partition(":")[0]
+                )
                 if uid not in endpoint_findings or finding["status"] == "confirmed":
                     endpoint_findings[uid] = finding
         suspect_devices = set()
@@ -504,7 +523,11 @@ class Measurements:
                 continue
             suspects = case["suspects"]
             named = [
-                c.split()[1].split(":")[0]
+                (
+                    c.split()[1]
+                    if c.startswith("Termination ")
+                    else c.split()[1].split(":")[0]
+                )
                 for c in suspects
                 if c.startswith(("Contact ", "Endpoint ", "Termination "))
             ]
@@ -525,7 +548,8 @@ class Measurements:
             )
             return choices
 
-        def summary(uid, choices, passthrough):
+        def summary(uid, choices, passthrough, endpoint=None):
+            subject = endpoint or uid
             if uid in offline:
                 return "Reported offline", "gray"
             if passthrough:
@@ -538,19 +562,19 @@ class Measurements:
                 return "No fault identified", "green"
             if not choices:
                 return "No VNA route", "orange"
-            if uid in faults:
-                status = faults[uid]
+            if subject in faults or uid in faults:
+                status = faults[subject] if subject in faults else faults[uid]
                 mixed = status == "Relay selection unconfirmed" and uid in (
                     coverage or {}
                 ).get("covered", [])
                 return status, "orange" if mixed else "red"
             if not last:
                 return "Awaiting full check", "orange"
-            if uid in endpoint_findings:
-                return finding_description(endpoint_findings[uid]), "orange"
+            if subject in endpoint_findings:
+                return finding_description(endpoint_findings[subject]), "orange"
             if coverage:
                 if any(
-                    ep.split(":")[0] == uid
+                    (ep == endpoint if endpoint else ep.split(":")[0] == uid)
                     for ep, band in coverage.get("pending_measurements", [])
                 ):
                     return "Endpoint measurements incomplete", "orange"
@@ -558,7 +582,7 @@ class Measurements:
                     return "Unchecked", "orange"
                 if uid not in coverage["covered"]:
                     return "Outside last check", "orange"
-                if uid in suspect_devices:
+                if subject in suspect_devices or uid in suspect_devices:
                     return "In suspect section", "orange"
             if any(key(self.routes[c["id"]]) in flagged for c in choices):
                 return "On a flagged route", "orange"
@@ -591,6 +615,8 @@ class Measurements:
         for uid in sorted(
             direct.keys() | through.keys() | set(self.plan.get("no_vna_route", []))
         ):
+            if excluded_selector(uid):
+                continue
             choices = choices_for(uid)
             passthrough = not (
                 uid in direct
@@ -614,6 +640,26 @@ class Measurements:
                 last_measured=None if passthrough else stamp,
                 last_route_reading=stamp,
             )
+            if devices[uid]["type"] == "2x1" and uid in direct:
+                inputs = []
+                for port in sorted({choice["port"] for choice in choices}):
+                    endpoint = f"{uid}:{port}"
+                    port_routes = [
+                        choice for choice in choices if choice["port"] == port
+                    ]
+                    status, color = summary(uid, port_routes, False, endpoint)
+                    stamp = routes[port_routes[0]["id"]]["last_measured"]
+                    inventory[endpoint] = dict(
+                        inventory[uid],
+                        parent=uid,
+                        routes=port_routes,
+                        status=status,
+                        color=color,
+                        last_measured=stamp,
+                        last_route_reading=stamp,
+                    )
+                    inputs.append(endpoint)
+                inventory[uid]["inputs"] = inputs
         return dict(
             routes=routes,
             devices=inventory,

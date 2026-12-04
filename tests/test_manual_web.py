@@ -70,6 +70,55 @@ class ManualTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "14100 kHz"):
             web.frequencies(j, dict(start=14175000, stop=14175000, points=1))
 
+    def test_switch_inputs_have_independent_readings_and_status(self):
+        jobs = [
+            dict(
+                kind="checkpoint",
+                endpoint=ep,
+                band="B20",
+                path=["VNA-RE:A", ep],
+                frequencies=[14100000],
+            )
+            for ep in ("S:1", "S:2")
+        ]
+        app = web.Measurements(
+            dict(jobs=jobs, devices={"S": {"type": "2x1"}}), self.root, "", 0
+        )
+        run = app.history / "run"
+        run.mkdir(parents=True)
+        ts = "2026-01-01T10:00:00Z"
+        web.save(
+            run / "run.json",
+            dict(
+                state="finished",
+                scope="full",
+                start=ts,
+                covered=["S"],
+                unchecked=[],
+                pending_measurements=[["S:2", "B20"]],
+            ),
+        )
+        row = dict(
+            jobs[0],
+            path=" -> ".join(jobs[0]["path"]),
+            ts=ts,
+            f=14100000,
+            SWR=1.1,
+            R=50,
+            X=0,
+        )
+        (run / "measure.jsonl").write_text(json.dumps(row))
+        devices = app.catalog()["devices"]
+        self.assertEqual(devices["S"]["inputs"], ["S:1", "S:2"])
+        for j in jobs:
+            self.assertEqual(
+                [c["id"] for c in devices[j["endpoint"]]["routes"]], [web.route_id(j)]
+            )
+        self.assertEqual(devices["S:1"]["color"], "green")
+        self.assertEqual(devices["S:1"]["last_measured"], ts)
+        self.assertEqual(devices["S:2"]["color"], "orange")
+        self.assertIsNone(devices["S:2"]["last_measured"])
+
     def test_catalog_exposes_configured_antenna_bands_even_without_a_route(self):
         bands = ["B20", "B15", "B10"]
         self.app.plan["devices"]["SPARE"] = dict(type="ANTENNA", bands=bands)

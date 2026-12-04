@@ -17,7 +17,14 @@ from daily_diagnosis import (
     signatures,
     valid_sample,
 )
-from daily_plan import HF, VIRTUAL, candidate_routes, transitions, uses_bypass
+from daily_plan import (
+    HF,
+    VIRTUAL,
+    excluded_selector,
+    candidate_routes,
+    transitions,
+    uses_bypass,
+)
 from measure_v11 import (
     A1_80_COVERAGE,
     A1_80_WINDOWS,
@@ -36,10 +43,52 @@ def key(job):
     return (job["endpoint"], job["band"], " -> ".join(job["path"]))
 
 
+def filter_selector_results(plan, meta):
+    for record, fields in (
+        (
+            plan,
+            (
+                "coverage_targets",
+                "no_vna_route",
+                "required_measurements",
+                "lost_measurements",
+            ),
+        ),
+        (meta, ("covered", "unchecked", "pending_measurements")),
+    ):
+        for field in fields:
+            if field in record:
+                record[field] = [
+                    item
+                    for item in record[field]
+                    if not excluded_selector(item if isinstance(item, str) else item[0])
+                ]
+    for field in (
+        "planned_connections",
+        "reachable_connections",
+        "uncovered",
+        "scheduled_band_connections",
+        "reachable_band_connections",
+        "uncovered_bands",
+    ):
+        if field in plan:
+            plan[field] = [
+                contact
+                for contact in plan[field]
+                if not excluded_selector(contact.split()[-1])
+            ]
+    if "isolation" in meta:
+        meta["isolation"] = [
+            c for c in meta["isolation"] if not excluded_selector(c["endpoint"])
+        ]
+
+
 def assessment_jobs(plan):
     """Project archived A1-80 sweeps and repeat requests onto the operating windows."""
     for job in plan["jobs"]:
         endpoint = job["endpoint"]
+        if excluded_selector(endpoint):
+            continue
         if endpoint == "A1-80:1":
             frequencies = [
                 f
@@ -378,7 +427,8 @@ def make_report(folder, baseline=None, delta=0.3, limit=None, reflection_floor=0
             "This run was excluded because the source route was unverified"
         )
     plan = load(folder, "plan.json")
-    archived_count = len(plan["jobs"])
+    filter_selector_results(plan, m)
+    archived_count = sum(not excluded_selector(j["endpoint"]) for j in plan["jobs"])
     plan["jobs"] = list(assessment_jobs(plan))
     control_routes = (
         candidate_routes(plan) if plan.get("route_catalog") else plan["jobs"]
@@ -497,12 +547,14 @@ def make_report(folder, baseline=None, delta=0.3, limit=None, reflection_floor=0
         else:
             state = "Measured"
             seen.update(
-                f"{u}:{p}" for u, p in transitions(job["path"]) if u not in VIRTUAL
+                f"{u}:{p}"
+                for u, p in transitions(job["path"])
+                if not excluded_selector(u) and u not in VIRTUAL
             )
             seen_bands.update(
                 f"{band} {u}:{p}"
                 for u, p in transitions(job["path"])
-                if u not in VIRTUAL
+                if not excluded_selector(u) and u not in VIRTUAL
             )
         for saved in job.get("triggers", []):
             verdict = repeat_verdict(saved, now.get(saved["f"]))
@@ -713,7 +765,9 @@ def make_report(folder, baseline=None, delta=0.3, limit=None, reflection_floor=0
                 else "comparable" if previous or recent else "measured"
             )
         )
-        for uid_on_path in {part.split(":")[0] for part in job["path"]} - VIRTUAL:
+        for uid_on_path in {
+            part.split(":")[0] for part in job["path"] if not excluded_selector(part)
+        } - VIRTUAL:
             node_evidence[uid_on_path][evidence if rows else "pending"] += 1
         if job["kind"] == "screen":
             comparison_notes.append(
@@ -744,7 +798,7 @@ def make_report(folder, baseline=None, delta=0.3, limit=None, reflection_floor=0
                 if not measurement_frequency_supported(uid, f, kind=job["kind"]):
                     continue
                 for device, connection in transitions(job["path"]):
-                    if device not in VIRTUAL:
+                    if not excluded_selector(device) and device not in VIRTUAL:
                         shared[band, f, device, connection].add(uid)
                 repeated = repeat(job, f)
                 repeated.setdefault("triggers", []).extend(
@@ -967,12 +1021,12 @@ def make_report(folder, baseline=None, delta=0.3, limit=None, reflection_floor=0
                 seen.update(
                     f"{uid}:{pair}"
                     for uid, pair in transitions(control["path"])
-                    if uid not in VIRTUAL
+                    if not excluded_selector(uid) and uid not in VIRTUAL
                 )
                 seen_bands.update(
                     f"{case['band']} {u}:{p}"
                     for u, p in transitions(control["path"])
-                    if u not in VIRTUAL
+                    if not excluded_selector(u) and u not in VIRTUAL
                 )
     remaining = set(plan["planned_connections"]) - seen
 
@@ -1244,7 +1298,7 @@ def make_report(folder, baseline=None, delta=0.3, limit=None, reflection_floor=0
                 f"{u}:{p}"
                 for j in diag["jobs"]
                 for u, p in transitions(j["path"])
-                if u not in VIRTUAL
+                if not excluded_selector(u) and u not in VIRTUAL
             }
         )
         (folder / "followup-plan.json").write_text(json.dumps(diag, indent=2))
@@ -1299,5 +1353,5 @@ def qualified_ports(plan):
     return {
         j["endpoint"]
         for j in plan.get("route_catalog", plan["jobs"])
-        if j["kind"] == "checkpoint"
+        if j["kind"] == "checkpoint" and not excluded_selector(j["endpoint"])
     }
