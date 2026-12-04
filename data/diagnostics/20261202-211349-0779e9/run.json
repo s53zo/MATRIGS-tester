@@ -1,9 +1,0 @@
-{
-  "start": "2026-12-02T20:13:49Z",
-  "state": "finished",
-  "errors": [],
-  "writes": 125,
-  "endpoints": null,
-  "settle_ms": 100,
-  "end": "2026-12-02T20:14:07Z"
-}

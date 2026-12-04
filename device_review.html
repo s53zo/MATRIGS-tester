@@ -1,0 +1,2085 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MATRIGS · Device measurements</title>
+    <style>
+      #matrigs-review {
+        color-scheme: light dark;
+        --paper: light-dark(#fff, #151c23);
+        --ink: light-dark(#1a2b36, #edf3f7);
+        --dim: light-dark(#4e606e, #b3c2cf);
+        --rule: light-dark(#dce4e7, #394751);
+        --brand: light-dark(#006a62, #85e5cf);
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          15px/1.5 "Inter",
+          system-ui,
+          sans-serif;
+      }
+      #matrigs-review * {
+        box-sizing: border-box;
+      }
+      #matrigs-review [hidden] {
+        display: none;
+      }
+      #matrigs-review header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 13px 20px;
+        background: light-dark(#163b40, #193a41);
+        color: #eafaf6;
+        border-radius: 8px 8px 0 0;
+      }
+      #matrigs-review header span:first-child {
+        letter-spacing: 0.08em;
+        font-weight: 650;
+      }
+      #matrigs-review .context {
+        color: #c6e7e1;
+      }
+      #matrigs-review main {
+        padding: 18px 20px 20px;
+      }
+      #matrigs-review h2,
+      #matrigs-review h3,
+      #matrigs-review p {
+        margin: 0;
+      }
+      #matrigs-review h2 {
+        font-size: 23px;
+      }
+      #matrigs-review h3 {
+        font-size: 18px;
+        margin-bottom: 12px;
+      }
+      #matrigs-review .summary {
+        color: var(--dim);
+        margin: 3px 0 14px;
+      }
+      #matrigs-review label {
+        display: grid;
+        gap: 4px;
+        color: var(--dim);
+        font-size: 14px;
+      }
+      #matrigs-review .field {
+        max-width: 440px;
+        margin: 12px 0;
+      }
+      #matrigs-review input,
+      #matrigs-review select,
+      #matrigs-review button {
+        font: inherit;
+        color: var(--ink);
+        background: var(--paper);
+        border: 1px solid var(--rule);
+        border-radius: 5px;
+        padding: 7px 10px;
+        max-width: 100%;
+        min-width: 0;
+      }
+      #matrigs-review .back {
+        border: 0;
+        padding: 0 0 9px;
+      }
+      #matrigs-review .heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      #matrigs-review #mr-test,
+      #matrigs-review #mr-all,
+      #matrigs-review form button {
+        background: light-dark(#0c6058, #87ddcd);
+        color: light-dark(#fff, #122d27);
+        border-color: transparent;
+      }
+      #matrigs-review .reading {
+        border-left: 3px solid var(--brand);
+        padding: 4px 11px;
+        margin: 14px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      #matrigs-review details {
+        border-top: 1px solid var(--rule);
+        padding: 8px 0;
+      }
+      #matrigs-review details p {
+        margin: 6px 0;
+        overflow-wrap: anywhere;
+      }
+      #matrigs-review #mr-form-area {
+        margin-top: 12px;
+        border-top: 1px solid var(--rule);
+        padding-top: 12px;
+      }
+      #matrigs-review form {
+        display: flex;
+        align-items: end;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      #matrigs-review form input {
+        width: 120px;
+      }
+      #matrigs-review output {
+        display: block;
+        margin-top: 12px;
+        border-left: 3px solid var(--brand);
+        background: light-dark(#eef8f5, #233631);
+        padding: 10px 12px;
+      }
+      #matrigs-review output[data-error] {
+        border-color: light-dark(#a04b16, #f3ae74);
+        background: light-dark(#fff3e8, #3c3027);
+      }
+      #matrigs-review output strong {
+        display: block;
+      }
+      #matrigs-review #mr-windows {
+        margin: 10px 0;
+      }
+      @media (max-width: 440px) {
+        #matrigs-review main {
+          padding: 14px 10px;
+        }
+        #matrigs-review header {
+          padding: 10px;
+        }
+        #matrigs-review form button {
+          min-height: 44px;
+        }
+      }
+
+      #matrigs-review .actions {
+        display: flex;
+        gap: 8px;
+        align-items: end;
+      }
+      #matrigs-review #mr-preview {
+        background: var(--paper);
+        color: var(--ink);
+        border-color: var(--rule);
+      }
+      #matrigs-review table {
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+        width: 100%;
+      }
+      #matrigs-review td,
+      #matrigs-review th {
+        text-align: right;
+        padding: 5px;
+        border-bottom: 1px solid var(--rule);
+      }
+      #matrigs-review .scroll {
+        overflow-x: auto;
+      }
+      #matrigs-review button:disabled {
+        opacity: 0.55;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 920px;
+      }
+      #matrigs-review #mr-home {
+        margin-bottom: 22px;
+      }
+      #matrigs-review #mr-health {
+        margin-top: 16px;
+      }
+      #matrigs-review #mr-health[data-tone="warn"] {
+        color: light-dark(#854215, #ffbd89);
+      }
+      #matrigs-review #mr-health[data-tone="ok"] {
+        color: var(--brand);
+      }
+      #matrigs-review #mr-home progress {
+        width: min(100%, 440px);
+        accent-color: var(--brand);
+      }
+      #matrigs-review #mr-issues details {
+        margin: 0;
+      }
+      #matrigs-review #mr-issues summary {
+        cursor: pointer;
+      }
+      #matrigs-review .evidence {
+        margin: 8px 0 8px 14px;
+        overflow-wrap: anywhere;
+      }
+      #matrigs-review .evidence button {
+        margin: 4px 0 3px;
+      }
+      #matrigs-review {
+        --green: light-dark(#18845d, #65d6a5);
+        --orange: light-dark(#c77512, #f8b457);
+        --red: light-dark(#c74346, #ff8989);
+        --gray: light-dark(#737373, #adadad);
+        --panel: light-dark(#f6f9f9, #1d272e);
+        --scatter: light-dark(#666497, #c0b9f4);
+      }
+      #mr-devices {
+        margin: 16px 0 20px;
+      }
+      #matrigs-review .matrix-panel,
+      #matrigs-review .chart-panel {
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        padding: 14px 16px;
+      }
+      #matrigs-review .matrix-panel {
+        background: var(--panel);
+      }
+      #matrigs-review .matrix-panel h3,
+      #matrigs-review .chart-panel h3 {
+        margin: 0;
+        font-size: 16px;
+      }
+      #mr-search {
+        width: 14ch;
+      }
+      #mr-sort-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 12px;
+      }
+      #mr-sort-controls label:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 13px;
+      }
+      #mr-legend,
+      .chart-key {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px 12px;
+      }
+      #mr-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 12px;
+        margin: 8px 0;
+      }
+      #mr-filters label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      #mr-show-unrouted {
+        accent-color: var(--brand);
+        margin: 0;
+      }
+      #mr-home:has(#mr-show-unrouted:not(:checked)) #mr-unrouted-summary {
+        display: none;
+      }
+      #matrigs-review #mr-legend button:not([hidden]) {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        padding: 2px 6px;
+        cursor: pointer;
+        background: transparent;
+        border: 1px solid transparent;
+        font-size: 13px;
+      }
+      #matrigs-review #mr-legend button[aria-pressed="true"] {
+        border-color: var(--dim);
+      }
+      #mr-list .matrix-section {
+        border-top: 1px solid var(--rule);
+        margin-top: 12px;
+        padding-top: 10px;
+      }
+      #mr-list h4 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+      #mr-list h4 span {
+        margin-left: 4px;
+        font-size: 13px;
+        font-weight: normal;
+        color: var(--dim);
+      }
+      #mr-list .matrix-groups {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: start;
+        gap: 8px 14px;
+      }
+      #mr-list .device-group {
+        width: max-content;
+        max-width: 100%;
+      }
+      #mr-list .group-label {
+        color: var(--dim);
+        font-size: 12px;
+        font-weight: 600;
+        border-bottom: 1px solid var(--rule);
+      }
+      #mr-list .group-dots {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1px;
+      }
+      #matrigs-review .device-dot {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        cursor: pointer;
+      }
+      #matrigs-review .device-dot:hover,
+      #matrigs-review .device-dot:focus-visible {
+        background: var(--rule);
+      }
+      #matrigs-review [data-color="green"] {
+        --dot: var(--green);
+      }
+      #matrigs-review [data-color="orange"] {
+        --dot: var(--orange);
+      }
+      #matrigs-review [data-color="red"] {
+        --dot: var(--red);
+      }
+      #matrigs-review [data-color="gray"] {
+        --dot: var(--gray);
+      }
+      #matrigs-review [data-color]::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--dot);
+      }
+      #matrigs-review .device-dot[data-color="red"]::before {
+        width: 12px;
+        height: 12px;
+      }
+      #mr-tip {
+        position: fixed;
+        z-index: 3;
+        pointer-events: none;
+        width: min(292px, calc(100vw - 16px));
+        padding: 8px 12px;
+        font-size: 13px;
+        border: 1px solid var(--rule);
+        border-radius: 7px;
+        box-shadow: 0 4px 16px #0003;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      #mr-tip-status,
+      #mr-tip-caption,
+      #mr-tip-bands small {
+        color: var(--dim);
+        font-size: 12px;
+      }
+      #mr-tip.multiband {
+        width: min(516px, calc(100vw - 16px));
+        pointer-events: auto;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      #mr-tip-bands {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 12px;
+        margin: 8px 0 4px;
+      }
+      #mr-tip-bands section {
+        padding: 4px 0 0;
+        border-top: 1px solid var(--rule);
+      }
+      #mr-tip-bands small {
+        display: block;
+        line-height: 1.3;
+      }
+      #mr-tip-reading:not(:empty) {
+        margin-top: 5px;
+        font-weight: 600;
+      }
+      #matrigs-review .chart-panel {
+        margin: 14px 0;
+      }
+      .chart-key,
+      #mr-chart-caption,
+      #mr-empty {
+        font-size: 13px;
+        color: var(--dim);
+      }
+      .chart-key span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .chart-key span::before {
+        content: "";
+        width: 14px;
+        border-top: 2px solid var(--brand);
+      }
+      .chart-key span:nth-child(2)::before {
+        height: 8px;
+        border: 0;
+        background: var(--brand);
+        opacity: 0.2;
+      }
+      .chart-key span:nth-child(3)::before {
+        width: 5px;
+        height: 5px;
+        border: 0;
+        background: var(--scatter);
+        border-radius: 50%;
+      }
+      #mr-chart svg,
+      #mr-tip svg {
+        display: block;
+        width: 100%;
+      }
+      #mr-chart text,
+      #mr-tip text {
+        font:
+          11px system-ui,
+          sans-serif;
+        fill: var(--dim);
+      }
+      #mr-chart-caption {
+        margin-top: 6px;
+      }
+      #mr-chart-caption:focus,
+      #mr-name:focus {
+        outline: none;
+      }
+      @media (max-width: 440px) {
+        #matrigs-review #mr-all,
+        #matrigs-review #mr-home summary {
+          min-height: 44px;
+        }
+        #matrigs-review .matrix-panel,
+        #matrigs-review .chart-panel {
+          padding: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="matrigs-review">
+      <header>
+        <span>MATRIGS</span><span class="context">Station measurements</span>
+      </header>
+      <main>
+        <p id="mr-notice" role="status">Loading the station plan…</p>
+        <section id="mr-home" hidden>
+          <div class="heading">
+            <h2>Station check</h2>
+            <button id="mr-all" type="button" disabled>Measure all</button>
+          </div>
+          <p id="mr-last-run" class="summary"></p>
+          <p id="mr-progress-text" role="status"></p>
+          <progress
+            id="mr-progress"
+            aria-label="Full check progress"
+            hidden
+          ></progress>
+          <p id="mr-check-error" role="alert" hidden></p>
+          <h3 id="mr-health"></h3>
+          <section
+            id="mr-devices"
+            class="matrix-panel"
+            aria-label="Device matrix"
+            hidden
+          >
+            <div class="heading">
+              <h3>Device matrix</h3>
+              <div id="mr-sort-controls">
+                <label
+                  >Sort by
+                  <select id="mr-sort">
+                    <option value="type-color">Type, then color</option>
+                    <option value="color-type">Color, then type</option>
+                    <option value="role-color">Role, then color</option>
+                    <option value="passthrough">
+                      Passthrough, faults first
+                    </option>
+                    <option value="type-name">Type, then name</option>
+                    <option value="name">Device name</option>
+                  </select>
+                </label>
+                <label id="mr-color-order-wrap"
+                  >Color order
+                  <select id="mr-color-order">
+                    <option value="red">Red first</option>
+                    <option value="green">Green first</option>
+                  </select>
+                </label>
+                <input
+                  id="mr-search"
+                  type="search"
+                  aria-label="Find a device"
+                  placeholder="Find a device"
+                />
+              </div>
+            </div>
+            <div id="mr-filters">
+              <div id="mr-legend" aria-label="Filter by device status"></div>
+              <label>
+                <input
+                  id="mr-show-unrouted"
+                  type="checkbox"
+                  autocomplete="off"
+                  aria-controls="mr-list mr-issues"
+                />
+                Show devices with no VNA route
+              </label>
+            </div>
+            <div id="mr-list" role="group" aria-label="Devices">
+              <section
+                class="matrix-section"
+                id="mr-endpoints"
+                aria-labelledby="mr-endpoint-heading"
+                hidden
+              >
+                <h4 id="mr-endpoint-heading">
+                  Measurement endpoints <span></span>
+                </h4>
+                <div class="matrix-groups"></div>
+              </section>
+              <section
+                class="matrix-section"
+                id="mr-passthrough"
+                aria-labelledby="mr-passthrough-heading"
+                hidden
+              >
+                <h4 id="mr-passthrough-heading">
+                  Passthrough devices <span></span>
+                </h4>
+                <div class="matrix-groups"></div>
+              </section>
+            </div>
+            <p id="mr-empty" hidden>No matching devices.</p>
+            <div id="mr-tip" role="tooltip" hidden>
+              <strong id="mr-tip-name"></strong>
+              <div id="mr-tip-status"></div>
+              <div id="mr-tip-reading"></div>
+              <div id="mr-tip-caption"></div>
+              <div id="mr-tip-plot"></div>
+              <div id="mr-tip-bands" hidden></div>
+              <div class="chart-key" id="mr-tip-key" hidden>
+                <span>Latest</span><span>±20%</span><span>Previous</span>
+              </div>
+            </div>
+          </section>
+          <div id="mr-issues"></div>
+          <p id="mr-history-note" class="summary" hidden></p>
+        </section>
+        <section id="mr-detail" hidden>
+          <button type="button" class="back" id="mr-back">
+            ‹ Station overview
+          </button>
+          <div class="heading">
+            <h2 id="mr-name" tabindex="-1"></h2>
+            <button type="button" id="mr-test">Test this device</button>
+            <button type="button" id="mr-exact" hidden>
+              Recheck this exact route
+            </button>
+          </div>
+          <div class="summary" id="mr-description"></div>
+          <label class="field" id="mr-route-wrap"
+            >Measurement route<select id="mr-route"></select
+          ></label>
+          <section class="chart-panel" aria-labelledby="mr-chart-title">
+            <div class="heading">
+              <h3 id="mr-chart-title">SWR history</h3>
+              <div class="chart-key" id="mr-chart-key" hidden>
+                <span>Latest</span><span>±20%</span><span>Previous</span>
+              </div>
+            </div>
+            <div id="mr-chart"></div>
+            <p id="mr-chart-caption" role="status"></p>
+          </section>
+          <div class="reading" aria-live="polite" id="mr-reading"></div>
+          <label class="field" id="mr-sample-wrap" hidden
+            >Recorded frequency<select id="mr-sample"></select
+          ></label>
+          <details id="mr-path-wrap">
+            <summary>Full route</summary>
+            <p id="mr-path"></p>
+          </details>
+          <details id="mr-trend">
+            <summary>Weekly trend</summary>
+            <p id="mr-trend-text"></p>
+            <div id="mr-trend-plot"></div>
+          </details>
+          <section id="mr-form-area" hidden>
+            <h3 id="mr-form-title">Manual VNA test</h3>
+            <form id="mr-form">
+              <label
+                >Mode<select id="mr-mode">
+                  <option value="spot">Single frequency</option>
+                  <option value="sweep">Sweep</option>
+                </select></label
+              >
+              <label
+                ><span id="mr-f-label">Frequency (kHz)</span
+                ><input id="mr-f" required type="number" step="0.001"
+              /></label>
+              <label class="sweep" hidden
+                >Stop (kHz)<input id="mr-stop" type="number" step="0.001"
+              /></label>
+              <label class="sweep" hidden
+                >Points<input
+                  id="mr-count"
+                  type="number"
+                  step="1"
+                  min="2"
+                  value="50"
+              /></label>
+              <div class="actions">
+                <button type="submit" id="mr-preview">Preview test</button
+                ><button type="submit" id="mr-measure">Measure now</button>
+              </div>
+            </form>
+            <p id="mr-windows" class="summary"></p>
+            <output id="mr-plan" hidden></output>
+          </section>
+        </section>
+        <section id="mr-live" hidden aria-label="Manual test result">
+          <output id="mr-result" aria-live="polite"></output>
+          <details id="mr-error" hidden>
+            <summary>Station response</summary>
+            <p id="mr-error-text"></p>
+          </details>
+          <details id="mr-points" hidden>
+            <summary>Measurement points</summary>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>kHz</th>
+                    <th>SWR</th>
+                    <th>Previous SWR</th>
+                    <th>R (Ω)</th>
+                    <th>X (Ω)</th>
+                    <th>UTC</th>
+                  </tr>
+                </thead>
+                <tbody id="mr-data-rows"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+      </main>
+    </div>
+    <script src="/measurement-chart.js"></script>
+    <script>
+      (() => {
+        const get = (name) => document.getElementById("mr-" + name);
+        const option = (text, value) => new Option(text, value);
+        const khz = (hz) =>
+          (hz / 1000).toLocaleString("en-GB", {
+            useGrouping: false,
+            maximumFractionDigits: 3,
+          });
+        const time = (iso) =>
+          iso ? iso.replace("T", " ").replace("Z", " UTC") : "";
+        let catalog,
+          selected,
+          route,
+          history,
+          active,
+          lastRunState,
+          busy = false,
+          historyVersion = 0;
+        let previous = new Map(),
+          pendingRequest;
+        let station,
+          pollTimer,
+          overviewVersion = 0,
+          previousSummary,
+          fullRequest,
+          submittingFull = false,
+          colorFilter = "";
+        function requestId() {
+          return Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
+            n.toString(16).padStart(2, "0"),
+          ).join("");
+        }
+
+        async function api(path, settings) {
+          const response = await fetch(path, settings);
+          const data = await response.json();
+          if (!response.ok)
+            throw Object.assign(
+              new Error(data.error || "Station request failed."),
+              { status: response.status },
+            );
+          return data;
+        }
+        function message(output, title, detail, error = false) {
+          const label = document.createElement("strong");
+          label.textContent = title;
+          output.toggleAttribute("data-error", error);
+          output.replaceChildren(label, detail);
+          output.hidden = false;
+        }
+        const colorLabels = {
+          green: "No issue flagged",
+          orange: "Review / unchecked",
+          red: "Device issue",
+          gray: "Offline",
+        };
+        const passthroughLabels = {
+          red: "Faulty",
+          gray: "Offline",
+          green: "No fault identified",
+        };
+        const byName = new Intl.Collator("en", {
+          numeric: true,
+          sensitivity: "base",
+        });
+        const colorRank = { red: 0, gray: 1, orange: 2, green: 3 };
+        function deviceTypeLabel(device) {
+          if (device.type !== "ANTENNA" || !device.bands?.length)
+            return device.type;
+          const bands = device.bands.includes("*")
+            ? "All bands"
+            : device.bands
+                .map((band) => band.replace(/^B(\d+)$/, "$1 m"))
+                .join(" / ");
+          return device.type + " · " + bands;
+        }
+        for (const id of ["sort", "color-order"]) {
+          const select = get(id),
+            key = "matrigs-matrix-" + id;
+          try {
+            const saved = localStorage.getItem(key);
+            if (
+              Array.from(select.options).some(
+                (option) => option.value === saved,
+              )
+            )
+              select.value = saved;
+          } catch {}
+          select.onchange = () => {
+            if (id === "sort" && select.value === "passthrough")
+              colorFilter = "";
+            try {
+              localStorage.setItem(key, select.value);
+            } catch {}
+            list();
+          };
+        }
+
+        function sortedDevices(mode) {
+          const direction = get("color-order").value === "red" ? 1 : -1;
+          return Object.entries(catalog.devices).sort(
+            ([nameA, a], [nameB, b]) => {
+              const type = byName.compare(a.type, b.type);
+              const color =
+                (colorRank[a.color] - colorRank[b.color]) * direction;
+              const name = byName.compare(nameA, nameB);
+              switch (mode) {
+                case "passthrough":
+                  return (
+                    colorRank[a.color] - colorRank[b.color] || type || name
+                  );
+                case "role-color":
+                  return (
+                    byName.compare(a.role, b.role) || color || type || name
+                  );
+                case "type-color":
+                  return type || color || name;
+                case "color-type":
+                  return color || type || name;
+                case "type-name":
+                  return type || name;
+                default:
+                  return name;
+              }
+            },
+          );
+        }
+        const tipChart = measurementChart(
+          get("tip-plot"),
+          get("tip-caption"),
+          get("tip-key"),
+          true,
+        );
+        const tipHistory = new WeakMap();
+        const bandCharts = [];
+        let tipButton,
+          tipTimer,
+          leaveTimer,
+          tipVersion = 0;
+        function hideTip() {
+          tipVersion++;
+          clearTimeout(tipTimer);
+          clearTimeout(leaveTimer);
+          tipButton?.removeAttribute("aria-describedby");
+          tipButton = null;
+          get("tip").hidden = true;
+          for (const chart of bandCharts) chart.destroy();
+          bandCharts.length = 0;
+          get("tip-bands").replaceChildren();
+        }
+        function leaveTip() {
+          if (get("tip").classList.contains("multiband"))
+            leaveTimer = setTimeout(hideTip, 160);
+          else hideTip();
+        }
+        get("tip").onpointerenter = () => clearTimeout(leaveTimer);
+        get("tip").onpointerleave = leaveTip;
+        function positionTip(button) {
+          const tip = get("tip");
+          const rect = button.getBoundingClientRect();
+          tip.style.maxHeight = "";
+          const below = innerHeight - rect.bottom - 12,
+            above = rect.top - 12,
+            placeBelow = tip.offsetHeight <= below || below >= above;
+          if (tip.classList.contains("multiband"))
+            tip.style.maxHeight =
+              Math.max(0, placeBelow ? below : above) + "px";
+          tip.style.left =
+            Math.max(8, Math.min(rect.left, innerWidth - tip.offsetWidth - 8)) +
+            "px";
+          tip.style.top =
+            (placeBelow
+              ? rect.bottom + 4
+              : Math.max(4, rect.top - tip.offsetHeight - 4)) + "px";
+        }
+        function bandPreviews(device) {
+          const cards = new Map();
+          const routes = device.routes.map(({ id }) => catalog.routes[id]);
+          for (const band of device.bands) {
+            const card = document.createElement("section"),
+              heading = document.createElement("strong"),
+              plot = document.createElement("div"),
+              caption = document.createElement("small");
+            heading.textContent = band.replace(/^B(\d+)$/, "$1 m");
+            card.setAttribute("aria-label", heading.textContent);
+            const matching = routes.filter((r) => r.band === band);
+            caption.textContent = !matching.length
+              ? "No VNA route."
+              : matching.some((r) => r.last_measured)
+                ? "Loading…"
+                : "No recorded measurement.";
+            card.append(heading, plot, caption);
+            get("tip-bands").append(card);
+            cards.set(band, { plot, caption });
+          }
+          return cards;
+        }
+        function curveCaption(series) {
+          const label =
+            series.complete === false
+              ? "Partial"
+              : series.readings.length === 1
+                ? "Spot"
+                : "Sweep";
+          let caption = label + " · " + time(series.ts);
+          if (series.partial) {
+            const { ts, missing, error } = series.partial;
+            caption += " · Incomplete attempt " + time(ts);
+            if (missing.length)
+              caption += " · missing " + missing.map(khz).join(", ") + " kHz";
+            if (error) caption += " · " + error;
+          }
+          return caption;
+        }
+        async function loadTip(button, device, id, cards) {
+          const route = catalog.routes[id],
+            antenna = device.type === "ANTENNA",
+            cacheKey = antenna ? device : route,
+            version = tipVersion;
+          try {
+            if (!tipHistory.has(cacheKey))
+              tipHistory.set(
+                cacheKey,
+                api(
+                  antenna
+                    ? "/api/antenna-history/" +
+                        encodeURIComponent(button.dataset.name)
+                    : "/api/history/" + id,
+                ),
+              );
+            const data = await tipHistory.get(cacheKey);
+            if (version !== tipVersion) return;
+            const last = antenna
+              ? data.latest
+              : data.readings.reduce(
+                  (a, b) => (a && a.ts > b.ts ? a : b),
+                  null,
+                );
+            if (last) {
+              get("tip-reading").textContent =
+                (!antenna && data.readings.length > 1
+                  ? "Last sweep point · "
+                  : "") +
+                "SWR " +
+                last.SWR.toFixed(3) +
+                " at " +
+                khz(last.f) +
+                " kHz";
+            } else get("tip-reading").textContent = "";
+            if (cards) {
+              if (last)
+                get("tip-caption").textContent =
+                  "Last measured " + time(last.ts);
+              for (const [band, { plot, caption }] of cards) {
+                const series = data.bands[band];
+                if (!series) {
+                  if (caption.textContent === "Loading…")
+                    caption.textContent = "No recorded measurement.";
+                  continue;
+                }
+                const chart = measurementChart(plot, caption, null, true);
+                bandCharts.push(chart);
+                chart.draw(series, catalog.routes[series.route]);
+                caption.textContent = curveCaption(series);
+              }
+              get("tip-key").hidden = bandCharts.length === 0;
+            } else if (antenna) {
+              const series = data.bands[route.band];
+              if (series) {
+                tipChart.draw(series, catalog.routes[series.route]);
+                get("tip-caption").textContent = curveCaption(series);
+              }
+            } else tipChart.draw(data, route);
+          } catch {
+            tipHistory.delete(cacheKey);
+            if (version !== tipVersion) return;
+            get("tip-reading").textContent = "SWR history unavailable.";
+            if (cards)
+              for (const { caption } of cards.values())
+                if (caption.textContent === "Loading…")
+                  caption.textContent = "History unavailable.";
+          }
+          positionTip(button);
+        }
+        function showTip(button) {
+          clearTimeout(leaveTimer);
+          if (tipButton === button) return;
+          hideTip();
+          tipButton = button;
+          const name = button.dataset.name,
+            device = catalog.devices[name];
+          const id = device.routes[0]?.id,
+            endpoint = catalog.routes[id]?.endpoint;
+          const multi = device.type === "ANTENNA" && device.bands.length > 1;
+          get("tip-name").textContent =
+            name + " · " + (multi ? device.type : deviceTypeLabel(device));
+          const pass = device.role === "Passthrough";
+          get("tip-status").textContent =
+            (pass ? "Passthrough · " : "") +
+            device.status +
+            (endpoint && endpoint.split(":")[0] !== name
+              ? " · via " + endpoint
+              : "");
+          get("tip-reading").textContent =
+            !pass && device.last_measured ? "Loading SWR…" : "";
+          tipChart.clear(
+            pass
+              ? device.last_route_reading
+                ? "Last route reading " + time(device.last_route_reading)
+                : "No recorded route reading."
+              : device.last_measured
+                ? "Last measured " + time(device.last_measured)
+                : "No recorded measurement.",
+          );
+          get("tip").classList.toggle("multiband", multi);
+          get("tip-bands").hidden = !multi;
+          const cards = multi ? bandPreviews(device) : null;
+          get("tip").hidden = false;
+          get("tip").scrollTop = 0;
+          button.setAttribute("aria-describedby", "mr-tip");
+          positionTip(button);
+          if (!pass && device.last_measured && id)
+            tipTimer = setTimeout(
+              () => loadTip(button, device, id, cards),
+              120,
+            );
+        }
+        function renderMatrixSection(section, groups) {
+          const fragment = document.createDocumentFragment();
+          let count = 0;
+          for (const [label, dots] of groups) {
+            count += dots.length;
+            const row = document.createElement("div");
+            row.className = "group-dots";
+            row.append(...dots);
+            if (label) {
+              const group = document.createElement("div"),
+                heading = document.createElement("div");
+              group.className = "device-group";
+              group.setAttribute("role", "group");
+              group.setAttribute("aria-label", label);
+              heading.className = "group-label";
+              heading.textContent = label;
+              group.append(heading, row);
+              fragment.append(group);
+            } else fragment.append(row);
+          }
+          section.querySelector(".matrix-groups").replaceChildren(fragment);
+          section.querySelector("h4 span").textContent = count;
+          section.hidden = count === 0;
+        }
+        function list() {
+          hideTip();
+          const container = get("list"),
+            filter = get("search").value.toUpperCase().trim();
+          const focusedName = container.contains(document.activeElement)
+            ? document.activeElement.dataset.name
+            : null;
+          const mode = get("sort").value;
+          const showUnrouted = get("show-unrouted").checked;
+          get("color-order-wrap").hidden = !mode.includes("color");
+          const counts = Object.fromEntries(
+            Object.keys(colorLabels).map((color) => [color, 0]),
+          );
+          const endpoints = new Map(),
+            passthrough = new Map();
+          for (const [name, device] of sortedDevices(mode)) {
+            if (mode === "passthrough" && device.role !== "Passthrough")
+              continue;
+            if (!showUnrouted && device.routes.length === 0) continue;
+            if (!name.toUpperCase().includes(filter)) continue;
+            counts[device.color]++;
+            if (colorFilter && device.color !== colorFilter) continue;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "device-dot";
+            button.tabIndex = -1;
+            button.dataset.name = name;
+            button.dataset.color = device.color;
+            button.setAttribute(
+              "aria-label",
+              name +
+                " · " +
+                deviceTypeLabel(device) +
+                "\n" +
+                device.status +
+                (device.last_route_reading
+                  ? (device.role === "Passthrough"
+                      ? "\nLast route reading "
+                      : "\nLast measured ") + time(device.last_route_reading)
+                  : ""),
+            );
+            button.onpointerenter = (e) => {
+              if (e.pointerType !== "touch") showTip(button);
+            };
+            button.onfocus = () => {
+              const prior = container.querySelector('[tabindex="0"]');
+              if (prior) prior.tabIndex = -1;
+              button.tabIndex = 0;
+              showTip(button);
+            };
+            button.onpointerleave = () => {
+              if (tipButton === button && document.activeElement !== button)
+                leaveTip();
+            };
+            button.onblur = () => {
+              if (tipButton === button) hideTip();
+            };
+            button.onclick = () => openDevice(name);
+            const label =
+              mode === "role-color"
+                ? ""
+                : mode === "passthrough"
+                  ? passthroughLabels[device.color]
+                  : mode === "name"
+                    ? ""
+                    : mode === "color-type"
+                      ? colorLabels[device.color]
+                      : device.type;
+            const groups =
+              device.role === "Passthrough" ? passthrough : endpoints;
+            if (!groups.has(label)) groups.set(label, []);
+            groups.get(label).push(button);
+          }
+          renderMatrixSection(get("endpoints"), endpoints);
+          renderMatrixSection(get("passthrough"), passthrough);
+          const first = container.querySelector(".device-dot");
+          if (first) first.tabIndex = 0;
+          if (focusedName) dotFor(focusedName)?.focus();
+          get("empty").hidden = Boolean(first);
+          const legend = get("legend");
+          for (const [color, label] of Object.entries(colorLabels)) {
+            let item = legend.querySelector('[data-color="' + color + '"]');
+            if (!item) {
+              item = document.createElement("button");
+              item.type = "button";
+              item.dataset.color = color;
+              item.onclick = () => {
+                colorFilter = colorFilter === color ? "" : color;
+                list();
+              };
+              legend.append(item);
+            }
+            item.textContent = counts[color] + " " + label;
+            item.hidden = mode === "passthrough" && color === "orange";
+            item.setAttribute("aria-pressed", colorFilter === color);
+          }
+        }
+        function dotFor(name) {
+          return get("list").querySelector(
+            '[data-name="' + CSS.escape(name) + '"]',
+          );
+        }
+        const chart = measurementChart(
+          get("chart"),
+          get("chart-caption"),
+          get("chart-key"),
+        );
+        window.addEventListener(
+          "scroll",
+          () => {
+            if (!tipButton) return;
+            const rect = tipButton.getBoundingClientRect();
+            if (
+              tipButton === document.activeElement &&
+              rect.bottom > 0 &&
+              rect.top < innerHeight
+            )
+              positionTip(tipButton);
+            else hideTip();
+          },
+          { passive: true },
+        );
+        window.addEventListener("resize", () => {
+          if (tipButton) positionTip(tipButton);
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") hideTip();
+          if (
+            tipButton === document.activeElement &&
+            get("tip").classList.contains("multiband") &&
+            ["PageDown", "PageUp"].includes(event.key)
+          ) {
+            const tip = get("tip");
+            if (tip.scrollHeight > tip.clientHeight) {
+              event.preventDefault();
+              tip.scrollBy(
+                0,
+                (event.key === "PageDown" ? 1 : -1) * tip.clientHeight,
+              );
+            }
+          }
+        });
+        get("list").onkeydown = (event) => {
+          if (
+            !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(
+              event.key,
+            )
+          )
+            return;
+          const buttons = Array.from(
+            get("list").querySelectorAll(".device-dot"),
+          );
+          const index = buttons.indexOf(event.target);
+          if (index < 0) return;
+          event.preventDefault();
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            buttons[index + (event.key === "ArrowLeft" ? -1 : 1)]?.focus();
+            return;
+          }
+          const origin = event.target.getBoundingClientRect();
+          const direction = event.key === "ArrowUp" ? -1 : 1;
+          const next = buttons
+            .map((button) => {
+              const rect = button.getBoundingClientRect();
+              return {
+                button,
+                dy: (rect.top - origin.top) * direction,
+                dx: Math.abs(rect.left - origin.left),
+              };
+            })
+            .filter((position) => position.dy > 1)
+            .sort((a, b) => a.dy - b.dy || a.dx - b.dx)[0];
+          next?.button.focus();
+        };
+        function openDevice(name, rid) {
+          hideTip();
+          selected = name;
+          const device = catalog.devices[name];
+          const pass = device.role === "Passthrough";
+          get("devices").hidden = true;
+          get("home").hidden = true;
+          const hash = "#device=" + encodeURIComponent(name);
+          if (location.hash !== hash)
+            window.history.pushState({ fromMatrix: !location.hash }, "", hash);
+          get("detail").hidden = false;
+          get("form-area").hidden = true;
+          get("form").hidden = false;
+          get("exact").hidden = true;
+          get("name").textContent = name;
+          get("description").textContent =
+            deviceTypeLabel(device) +
+            " · " +
+            device.role +
+            " · " +
+            device.status;
+          get("test").textContent = pass
+            ? "Test a route through this device"
+            : "Test this device";
+          get("chart-title").textContent = pass
+            ? "Route SWR history"
+            : "SWR history";
+          get("name").focus();
+          for (const section of [
+            "test",
+            "route-wrap",
+            "path-wrap",
+            "trend",
+            "reading",
+          ])
+            get(section).hidden = !device.routes.length;
+          if (!device.routes.length) {
+            ++historyVersion;
+            ++trendVersion;
+            route = history = null;
+            get("route").replaceChildren();
+            get("sample-wrap").hidden = get("live").hidden = true;
+            chart.clear("No VNA route is available for this device.");
+            return;
+          }
+          setRoutes(device.routes, rid);
+          get("mode").value = "spot";
+          get("detail")
+            .querySelectorAll("details")
+            .forEach((el) => {
+              el.open = false;
+            });
+          changeRoute();
+        }
+        function setRoutes(routes, rid, placeholder = false) {
+          const choices = routes.map(({ id, port }) => {
+            const r = catalog.routes[id];
+            return option(
+              r.band.slice(1) +
+                " m · " +
+                port +
+                " · " +
+                (r.endpoint.split(":")[0] === selected
+                  ? r.role
+                  : "via " + r.endpoint) +
+                (r.bypass ? " · TX-B bypass" : "") +
+                (r.role === "Load route"
+                  ? " · " +
+                    r.path
+                      .filter(
+                        (p, i) =>
+                          i === 0 ||
+                          p.split(":")[0] !== r.path[i - 1].split(":")[0],
+                      )
+                      .slice(-3, -1)
+                      .join(" → ")
+                  : "") +
+                (r.last_measured ? "" : " · no readings"),
+              id,
+            );
+          });
+          get("route").replaceChildren(...choices);
+          if (placeholder) {
+            const prompt = option("Choose a test route", "");
+            prompt.disabled = true;
+            get("route").prepend(prompt);
+            get("route").value = "";
+          }
+          if (rid && choices.some((o) => o.value === rid))
+            get("route").value = rid;
+        }
+        function showReading() {
+          const row = history?.readings[Number(get("sample").value)];
+          const text = row
+            ? time(row.ts) +
+              " · " +
+              khz(row.f) +
+              " kHz · SWR " +
+              row.SWR.toFixed(3) +
+              " · R " +
+              row.R.toFixed(2) +
+              " Ω · X " +
+              row.X.toFixed(2) +
+              " Ω"
+            : "";
+          const error = history?.error
+            ? "Last attempt: " + history.error.split(": {")[0]
+            : "";
+          get("reading").textContent =
+            [history?.kind, text, error].filter(Boolean).join(" · ") ||
+            "No recorded reading on this route.";
+          if (get("trend").open) showTrend();
+        }
+        let trendVersion = 0;
+        async function showTrend() {
+          const version = ++trendVersion;
+          get("trend-plot").replaceChildren();
+          const f =
+            history?.readings[Number(get("sample").value)]?.f || route.default;
+          const id = get("route").value;
+          get("trend-text").textContent = "Loading weekly readings…";
+          try {
+            const weeks = await api("/api/trend/" + id + "?f=" + f);
+            if (version !== trendVersion || id !== get("route").value) return;
+            get("trend-text").textContent = weeks.length
+              ? khz(f) +
+                " kHz · " +
+                weeks
+                  .map(
+                    (r) =>
+                      r.ts.slice(0, 10) + " · " + r.SWR.toFixed(3) + " SWR",
+                  )
+                  .join(" / ")
+              : "No comparable weekly reading at " + khz(f) + " kHz.";
+            if (weeks.length < 2) return;
+            const times = weeks.map((r) => Date.parse(r.ts)),
+              values = weeks.map((r) => r.SWR);
+            const lo = Math.min(...values),
+              span = Math.max(0.01, Math.max(...values) - lo);
+            const ns = "http://www.w3.org/2000/svg",
+              svg = document.createElementNS(ns, "svg"),
+              line = document.createElementNS(ns, "polyline");
+            svg.setAttribute("viewBox", "0 0 320 60");
+            svg.style.maxWidth = "400px";
+            svg.style.width = "100%";
+            svg.setAttribute("role", "img");
+            svg.setAttribute(
+              "aria-label",
+              "Weekly SWR over time at " + khz(f) + " kHz",
+            );
+            line.setAttribute(
+              "points",
+              values
+                .map(
+                  (v, i) =>
+                    5 +
+                    (310 * (times[i] - times[0])) / (times.at(-1) - times[0]) +
+                    "," +
+                    (54 - (48 * (v - lo)) / span),
+                )
+                .join(" "),
+            );
+            line.setAttribute("fill", "none");
+            line.setAttribute("stroke", "var(--brand)");
+            line.setAttribute("stroke-width", "2");
+            svg.append(line);
+            get("trend-plot").append(svg);
+          } catch (e) {
+            if (version === trendVersion)
+              get("trend-text").textContent = e.message;
+          }
+        }
+        async function changeRoute(resetForm = true) {
+          const id = get("route").value,
+            version = ++historyVersion;
+          get("live").hidden =
+            !viewingRun(active) || lastRunState?.id !== active?.id;
+          if (!get("live").hidden) drawRun(lastRunState);
+          route = catalog.routes[id];
+          get("exact").hidden =
+            !get("form-area").hidden || !route?.last_measured;
+          get("form").hidden = !route;
+          if (!route) {
+            history = null;
+            get("path").textContent = "";
+            get("reading").textContent = "";
+            chart.clear("Choose a measurement route.");
+            get("trend").open = false;
+            get("sample-wrap").hidden = true;
+            return;
+          }
+          if (catalog.devices[selected].role === "Passthrough")
+            get("chart-title").textContent = "Route SWR to " + route.endpoint;
+          history = null;
+          chart.clear("Loading measurements…");
+          get("path").textContent = route.path.join(" → ");
+          get("sample-wrap").hidden = true;
+          get("reading").textContent = "Loading recorded reading…";
+          if (resetForm) setForm();
+          try {
+            const loaded = await api("/api/history/" + id);
+            if (version !== historyVersion) return;
+            history = loaded;
+            chart.draw(loaded, route);
+            get("sample").replaceChildren(
+              ...loaded.readings.map((row, i) =>
+                option(khz(row.f) + " kHz", i),
+              ),
+            );
+            const usualPoint = loaded.readings.findIndex(
+              (row) => row.f === route.default,
+            );
+            if (usualPoint >= 0) get("sample").selectedIndex = usualPoint;
+            get("sample-wrap").hidden = loaded.readings.length < 2;
+            showReading();
+          } catch (e) {
+            if (version === historyVersion) {
+              chart.clear("Measurement history unavailable.");
+              get("reading").textContent = e.message;
+            }
+          }
+        }
+        function setForm() {
+          const [lo, hi] = route.limits.map((n) => n / 1000);
+          const fixed = lo === hi;
+          if (fixed) get("mode").value = "spot";
+          get("mode").disabled = fixed;
+          get("f").readOnly = fixed;
+          const sweep = get("mode").value === "sweep";
+          for (const label of document.querySelectorAll(".sweep")) {
+            label.hidden = !sweep;
+            const field = label.querySelector("input");
+            field.disabled = !sweep;
+            field.required = sweep;
+          }
+          get("f-label").textContent = sweep
+            ? "Start (kHz)"
+            : "Frequency (kHz)";
+          get("f").value = fixed
+            ? lo
+            : sweep
+              ? lo + 1
+              : (history?.readings[Number(get("sample").value)]?.f ??
+                  route.default) / 1000;
+          get("stop").value = hi - 1;
+          get("f").min = get("stop").min = lo;
+          get("f").max = get("stop").max = hi;
+          get("count").max = catalog.max_points;
+          get("windows").textContent = fixed
+            ? "Terminated input · " + lo + " kHz"
+            : route.endpoint === "A1-80:1"
+              ? "A1-80 windows · 3500–3580 and 3660–3800 kHz"
+              : "Route range · " + lo + "–" + hi + " kHz";
+          get("plan").hidden = true;
+        }
+        function requestSettings() {
+          const start = Math.round(get("f").valueAsNumber * 1000),
+            sweep = get("mode").value === "sweep";
+          const stop = sweep
+            ? Math.round(get("stop").valueAsNumber * 1000)
+            : start;
+          const points = sweep ? get("count").valueAsNumber : 1;
+          if (sweep && (start >= stop || points > stop - start + 1))
+            throw new Error(
+              "Choose increasing frequencies with at least one Hz between points.",
+            );
+          const allowed = Array.from({ length: points }, (_, i) =>
+            points === 1
+              ? start
+              : start + Math.floor((i * (stop - start)) / (points - 1)),
+          ).filter(
+            (f) => route.endpoint !== "A1-80:1" || f <= 3580000 || f >= 3660000,
+          );
+          if (!allowed.length)
+            throw new Error("Choose a frequency in an A1-80 operating window.");
+          return {
+            body: { route: get("route").value, start, stop, points },
+            allowed: allowed.length,
+          };
+        }
+        function remember(run) {
+          active = run;
+          try {
+            sessionStorage.setItem("matrigs-manual", JSON.stringify(run));
+          } catch {}
+        }
+        function setBusy(value) {
+          busy = value;
+          updateActions();
+        }
+        function updateActions() {
+          const occupied =
+            busy ||
+            Boolean(station?.active) ||
+            Boolean(station?.busy) ||
+            submittingFull;
+          get("all").disabled = occupied;
+          get("measure").disabled = occupied;
+          get("issues")
+            .querySelectorAll("button")
+            .forEach((button) => (button.disabled = occupied));
+        }
+        function issueDetail(issue) {
+          const entry = document.createElement("details"),
+            title = document.createElement("summary");
+          const n = issue.evidence.length;
+          let suffix = "";
+          if (
+            (n > 1 && !issue.title.endsWith("fault isolation")) ||
+            ["busy", "offline"].includes(issue.category)
+          ) {
+            suffix =
+              " · " +
+              n +
+              (n === 1 ? " route" : " routes") +
+              (issue.category === "busy"
+                ? " skipped"
+                : issue.category === "offline"
+                  ? " blocked"
+                  : "");
+          }
+          title.textContent = issue.title + suffix;
+          entry.append(title);
+          for (const row of issue.evidence) {
+            const evidence = document.createElement("div");
+            evidence.className = "evidence";
+            const text = document.createElement("p");
+            const prefix = row.endpoint
+              ? row.endpoint + " · " + khz(row.frequency) + " kHz"
+              : "";
+            text.textContent = [prefix, row.text].filter(Boolean).join(" · ");
+            evidence.append(text);
+            if (row.route && catalog.routes[row.route]) {
+              const button = document.createElement("button");
+              button.type = "button";
+              button.textContent =
+                "Recheck this exact route at " + khz(row.frequency) + " kHz";
+              button.onclick = () => {
+                openDevice(row.endpoint.split(":")[0], row.route);
+                openTest(true);
+                get("f").value = row.frequency / 1000;
+                get("form").requestSubmit(get("measure"));
+              };
+              evidence.append(button);
+            }
+            entry.append(evidence);
+          }
+          return entry;
+        }
+        function drawOverview() {
+          const { active: run, last } = station;
+          const checked = run ? run.measured + run.failed : 0;
+          get("all").textContent = run ? "Check running" : "Measure all";
+          get("progress-text").textContent = run
+            ? run.unit === "planning"
+              ? "Reading station inventory and diagram…"
+              : checked +
+                " / " +
+                run.total +
+                (run.unit === "measurements"
+                  ? " required endpoint measurements completed"
+                  : run.unit === "devices"
+                    ? " devices covered"
+                    : " routes checked · " +
+                      run.measured +
+                      " measured" +
+                      (run.failed ? " · " + run.failed + " incomplete" : ""))
+            : station.busy
+              ? "VNA in use"
+              : "";
+          const bar = get("progress");
+          bar.hidden = !run;
+          if (run?.unit === "planning") bar.removeAttribute("value");
+          else if (run) {
+            bar.max = run.total || 1;
+            bar.value = checked;
+          }
+          const stamp = JSON.stringify(last);
+          if (previousSummary !== stamp) {
+            previousSummary = stamp;
+            get("last-run").textContent = last
+              ? "Last full check · " +
+                time(last.end || last.start) +
+                " · " +
+                (last.required !== undefined
+                  ? last.measured_required +
+                    "/" +
+                    last.required +
+                    " required endpoint measurements · "
+                  : "") +
+                (last.covered !== undefined
+                  ? last.covered + "/" + last.devices + " devices covered"
+                  : last.measured + "/" + last.planned + " routes measured")
+              : "";
+            const warnings = last?.issues || [],
+              health = get("health"),
+              issues = get("issues");
+            health.textContent = !last
+              ? "No full check yet"
+              : warnings.length
+                ? "Needs attention"
+                : "No issues found";
+            health.dataset.tone = !last ? "" : warnings.length ? "warn" : "ok";
+            issues.replaceChildren(...warnings.slice(0, 3).map(issueDetail));
+            if (warnings.length > 3) {
+              const more = document.createElement("details"),
+                title = document.createElement("summary");
+              title.textContent = "Show " + (warnings.length - 3) + " more";
+              more.append(title, ...warnings.slice(3).map(issueDetail));
+              issues.append(more);
+            }
+            if (last?.no_vna_route?.length) {
+              const gap = document.createElement("details"),
+                title = document.createElement("summary");
+              gap.id = "mr-unrouted-summary";
+              title.textContent =
+                last.no_vna_route.length + " HF devices have no VNA route";
+              gap.append(
+                title,
+                document.createTextNode(last.no_vna_route.join(", ")),
+              );
+              issues.append(gap);
+            }
+            const note = get("history-note");
+            note.hidden = warnings.length > 0 || !last?.baseline_pending;
+            note.textContent =
+              "Weekly comparisons are available after eight comparable weeks.";
+          }
+          updateActions();
+        }
+        function applyCatalog(devices) {
+          const topologyChanged =
+            catalog.catalog_version !== devices.catalog_version;
+          catalog = devices;
+          list();
+          if (get("detail").hidden || !selected) return;
+          const device = catalog.devices[selected];
+          if (!device) {
+            ++historyVersion;
+            ++trendVersion;
+            window.history.replaceState(
+              null,
+              "",
+              location.pathname + location.search,
+            );
+            showOverview();
+          } else if (topologyChanged) {
+            openDevice(selected, get("route").value);
+          } else {
+            get("description").textContent =
+              deviceTypeLabel(device) +
+              " · " +
+              device.role +
+              " · " +
+              device.status;
+            if (device.routes.length) changeRoute(false);
+          }
+        }
+        async function refreshOverview() {
+          const version = ++overviewVersion;
+          clearTimeout(pollTimer);
+          try {
+            const next = await api("/api/overview");
+            if (version !== overviewVersion) return;
+            const changed =
+              (station && next.last?.id !== station.last?.id) ||
+              (next.last?.start || null) !==
+                (catalog.last_station_run || null) ||
+              next.catalog_version !== catalog.catalog_version ||
+              next.measurement_revision !== catalog.measurement_revision;
+            station = next;
+            drawOverview();
+            if (changed && !(busy && active)) {
+              try {
+                const devices = await api("/api/devices");
+                if (version !== overviewVersion) return;
+                applyCatalog(devices);
+                get("notice").hidden = true;
+              } catch (e) {
+                if (version !== overviewVersion) return;
+                get("notice").textContent =
+                  "Device history unavailable. " + e.message;
+                get("notice").hidden = false;
+              }
+            }
+            if (next.error) {
+              get("check-error").textContent = next.error;
+              get("check-error").hidden = false;
+            } else if (get("check-error").dataset.poll) {
+              get("check-error").hidden = true;
+            }
+            get("check-error").dataset.poll = next.error ? "yes" : "";
+          } catch (e) {
+            if (version !== overviewVersion) return;
+            station = null;
+            updateActions();
+            get("check-error").dataset.poll = "yes";
+            get("check-error").hidden = false;
+            get("check-error").textContent =
+              "Station status unavailable. " + e.message;
+            get("health").textContent = "";
+            get("progress-text").textContent = "";
+            get("progress").hidden = true;
+            get("history-note").hidden = true;
+            previousSummary = undefined;
+            get("issues").replaceChildren();
+          } finally {
+            if (version === overviewVersion)
+              pollTimer = setTimeout(
+                refreshOverview,
+                station?.active || station?.busy ? 2000 : 15000,
+              );
+          }
+        }
+        async function measureAll() {
+          if (get("all").disabled) return;
+          submittingFull = true;
+          updateActions();
+          get("check-error").hidden = true;
+          fullRequest ??= requestId();
+          try {
+            await api("/api/checks", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: fullRequest }),
+            });
+            fullRequest = null;
+          } catch (e) {
+            get("check-error").hidden = false;
+            get("check-error").textContent = e.message;
+            get("check-error").dataset.poll = e.status === 409 ? "yes" : "";
+          } finally {
+            await refreshOverview();
+            submittingFull = false;
+            updateActions();
+          }
+        }
+        function readingsMap(archive) {
+          return new Map((archive?.readings || []).map((p) => [p.f, p]));
+        }
+        function drawRun(data) {
+          const output = get("result"),
+            label =
+              data.endpoint +
+              " · " +
+              data.readings.length +
+              "/" +
+              data.total +
+              " points";
+          const row = data.readings.at(-1),
+            prior = row && previous.get(row.f);
+          let detail, title;
+          if (data.state === "running") {
+            title = "Measuring · " + label;
+            detail = row
+              ? "Latest SWR " +
+                row.SWR.toFixed(3) +
+                " at " +
+                khz(row.f) +
+                " kHz"
+              : "Preparing the VNA route…";
+          } else if (data.state === "failed") {
+            title = "Measurement incomplete · " + label;
+            detail = data.error.split(": {")[0];
+          } else {
+            title = "Measured · " + label;
+            const peak = data.readings.reduce(
+              (a, b) => (a.SWR > b.SWR ? a : b),
+              row,
+            );
+            detail =
+              data.total === 1
+                ? "SWR " +
+                  row.SWR.toFixed(3) +
+                  " · R " +
+                  row.R.toFixed(2) +
+                  " Ω · X " +
+                  row.X.toFixed(2) +
+                  " Ω at " +
+                  khz(row.f) +
+                  " kHz" +
+                  (prior
+                    ? " · previous SWR " +
+                      prior.SWR.toFixed(3) +
+                      " (" +
+                      time(prior.ts) +
+                      ")"
+                    : "")
+                : "Peak SWR " +
+                  peak.SWR.toFixed(3) +
+                  " at " +
+                  khz(peak.f) +
+                  " kHz";
+            detail += " · " + time(row.ts);
+            const review = data.readings.filter(
+              (p) => p.weekly?.status === "review",
+            ).length;
+            if (review)
+              detail += " · Weekly change confirmed at " + review + " point(s)";
+          }
+          message(output, title, detail, data.state === "failed");
+          get("error").hidden = !data.error;
+          get("error-text").textContent = data.error || "";
+          if (data.state !== "running") {
+            get("points").hidden = !data.readings.length;
+            const rows = data.readings.map((r) => {
+              const tr = document.createElement("tr"),
+                old = previous.get(r.f);
+              for (const v of [
+                khz(r.f),
+                r.SWR.toFixed(3),
+                old ? old.SWR.toFixed(3) : "—",
+                r.R.toFixed(2),
+                r.X.toFixed(2),
+                time(r.ts),
+              ]) {
+                const td = document.createElement("td");
+                td.textContent = v;
+                tr.append(td);
+              }
+              return tr;
+            });
+            get("data-rows").replaceChildren(...rows);
+          }
+        }
+        function viewingRun(run) {
+          return (
+            run &&
+            !get("detail").hidden &&
+            selected === run.device &&
+            run.route === get("route").value
+          );
+        }
+        async function monitor(run) {
+          setBusy(true);
+          while (active?.id === run.id) {
+            let state;
+            try {
+              state = await api("/api/tests/" + run.id);
+            } catch (e) {
+              if (active?.id !== run.id) return;
+              if (viewingRun(run))
+                message(
+                  get("result"),
+                  "Checking measurement status",
+                  e.message,
+                  true,
+                );
+              if (e.status === 404) {
+                setBusy(false);
+                return;
+              }
+              await new Promise((resolve) => setTimeout(resolve, 3000));
+              continue;
+            }
+            if (active?.id !== run.id) return;
+            if (state.id !== run.id || state.route !== run.route) {
+              setBusy(false);
+              return;
+            }
+            lastRunState = state;
+            if (viewingRun(run)) {
+              get("live").hidden = false;
+              drawRun(state);
+            }
+            if (state.state !== "running") {
+              setBusy(false);
+              await refreshOverview();
+              return;
+            }
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+          }
+        }
+        async function submit(event) {
+          event.preventDefault();
+          let settings;
+          try {
+            settings = requestSettings();
+          } catch (e) {
+            message(get("plan"), "Check the settings", e.message, true);
+            return;
+          }
+          const { body, allowed } = settings;
+          if (event.submitter?.id !== "mr-measure") {
+            message(
+              get("plan"),
+              "Planned test",
+              "VNA-RE → " +
+                route.endpoint +
+                " · " +
+                khz(body.start) +
+                (body.points > 1 ? "–" + khz(body.stop) : "") +
+                " kHz · " +
+                allowed +
+                " point(s)",
+            );
+            get("plan").scrollIntoView({ block: "nearest" });
+            return;
+          }
+          if (busy) return;
+          const name = selected,
+            endpoint = route.endpoint;
+          setBusy(true);
+          lastRunState = null;
+          get("plan").hidden = true;
+          get("live").hidden = false;
+          get("points").hidden = true;
+          get("points").open = false;
+          get("error").hidden = true;
+          get("error").open = false;
+          message(get("result"), "Starting measurement", endpoint);
+          get("result").scrollIntoView({ block: "nearest" });
+          // Reuse the request ID if a response was lost. A retry must not operate the relays twice.
+          const signature = JSON.stringify(body);
+          if (!pendingRequest || pendingRequest.signature !== signature) {
+            const id = requestId();
+            pendingRequest = { signature, id };
+          }
+          const run = {
+            id: pendingRequest.id,
+            device: name,
+            route: body.route,
+          };
+          try {
+            const reply = await api("/api/tests", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ...body, id: run.id }),
+            });
+            if (reply.id !== run.id)
+              throw new Error("Unexpected measurement receipt.");
+            remember(run);
+            pendingRequest = null;
+          } catch (e) {
+            setBusy(false);
+            if (viewingRun(run))
+              message(get("result"), "Measurement request", e.message, true);
+            return;
+          }
+          try {
+            previous = readingsMap(
+              await api("/api/history/" + run.route + "?before=" + run.id),
+            );
+          } catch {
+            previous = new Map();
+          }
+          await monitor(run);
+        }
+        get("search").oninput = list;
+        get("show-unrouted").onchange = list;
+        get("all").onclick = measureAll;
+        function showOverview() {
+          get("detail").hidden = true;
+          get("live").hidden = true;
+          get("devices").hidden = false;
+          get("home").hidden = false;
+          refreshOverview();
+          (dotFor(selected) || get("search")).focus();
+        }
+        get("back").onclick = () => {
+          if (window.history.state?.fromMatrix) window.history.back();
+          else {
+            window.history.replaceState(
+              null,
+              "",
+              location.pathname + location.search,
+            );
+            showOverview();
+          }
+        };
+        window.addEventListener("hashchange", () => {
+          if (!catalog) return;
+          const device = new URLSearchParams(location.hash.slice(1)).get(
+            "device",
+          );
+          if (device && Object.hasOwn(catalog.devices, device))
+            openDevice(device);
+          else showOverview();
+        });
+        function openTest(exact) {
+          const id = get("route").value,
+            choices = catalog.devices[selected].routes;
+          const group = (c) =>
+            JSON.stringify([
+              c.port,
+              catalog.routes[c.id].endpoint,
+              catalog.routes[c.id].band,
+            ]);
+          const bypass = new Set(
+            choices.filter((c) => catalog.routes[c.id].bypass).map(group),
+          );
+          const eligible = exact
+            ? choices.filter((c) => c.id === id)
+            : choices.filter(
+                (c) => catalog.routes[c.id].bypass || !bypass.has(group(c)),
+              );
+          const requiresChoice = !eligible.some((c) => c.id === id);
+          get("form-area").hidden = false;
+          get("form-title").textContent = exact
+            ? "Exact-route diagnostic recheck"
+            : "Manual VNA test · TX-B bypass where available";
+          get("test").textContent = "Close test";
+          setRoutes(eligible, id, requiresChoice);
+          changeRoute();
+          (requiresChoice ? get("route") : get("mode")).focus();
+        }
+        get("route").onchange = () => changeRoute();
+        get("exact").onclick = () => openTest(true);
+        get("sample").onchange = () => {
+          showReading();
+          setForm();
+        };
+        get("trend").ontoggle = () => {
+          if (get("trend").open) showTrend();
+        };
+        get("test").onclick = () => {
+          if (get("form-area").hidden) openTest(false);
+          else openDevice(selected, get("route").value);
+        };
+        get("mode").onchange = setForm;
+        get("form").oninput = () => {
+          get("plan").hidden = true;
+        };
+        get("form").onsubmit = submit;
+        async function init() {
+          try {
+            catalog = await api("/api/devices");
+            get("notice").hidden = true;
+          } catch (e) {
+            catalog = { devices: {}, routes: {} };
+            get("notice").textContent =
+              "Device history unavailable. " + e.message;
+          }
+          get("devices").hidden = false;
+          get("home").hidden = false;
+          list();
+          await refreshOverview();
+          const name = new URLSearchParams(location.hash.slice(1)).get(
+            "device",
+          );
+          let saved;
+          try {
+            saved = JSON.parse(sessionStorage.getItem("matrigs-manual"));
+          } catch {}
+          if (name && Object.hasOwn(catalog.devices, name)) {
+            const rid = saved?.device === name ? saved.route : null;
+            openDevice(name, rid);
+          }
+          if (saved && saved.id && saved.route) {
+            active = saved;
+            setBusy(true);
+            try {
+              previous = readingsMap(
+                await api(
+                  "/api/history/" + saved.route + "?before=" + saved.id,
+                ),
+              );
+            } catch {}
+            await monitor(saved);
+          }
+        }
+        init().catch((e) => {
+          get("notice").hidden = false;
+          get("notice").textContent = e.message;
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -55,16 +55,16 @@ def pick_interactive(options, label):
         print("Out of range.")
 
 def main():
-    ap = argparse.ArgumentParser(description="Run a single source→destination path via measure_v9.py")
+    ap = argparse.ArgumentParser(description="Run a single source→destination path via measure_v11.py")
     ap.add_argument("--paths-file", type=Path, required=True)
     ap.add_argument("--broker", default="localhost")
     ap.add_argument("--port", type=int, default=4883)
     ap.add_argument("--output-dir", type=Path, default=Path("data/measurements"))
-    ap.add_argument("--source", help="Source UID to filter (e.g., RTX-A1)")
+    ap.add_argument("--source", help="Source UID to filter (e.g., VNA-RE)")
     ap.add_argument("--destination", help="Destination UID to filter (e.g., A1 or AB-AMP-3)")
     ap.add_argument("--list", action="store_true", help="Only list available sources/destinations/pairs and exit")
-    ap.add_argument("--dry-run", action="store_true", help="Don't execute measure_v9.py, just show what would run")
-    ap.add_argument("--python", default=sys.executable, help="Python interpreter to use for measure_v9.py")
+    ap.add_argument("--dry-run", action="store_true", help="Don't execute measure_v11.py, just show what would run")
+    ap.add_argument("--python", default=sys.executable, help="Python interpreter to use for measure_v11.py")
     args = ap.parse_args()
 
     df = load_paths(args.paths_file)
@@ -104,7 +104,7 @@ def main():
     print(f"\nFiltered to {len(out_df)} row(s) for {src} → {dst}")
     print("Temp CSV:", out_csv)
 
-    cmd = [args.python, str(Path(__file__).resolve().parent / "measure_v9.py"),
+    cmd = [args.python, str(Path(__file__).resolve().parent / "measure_v11.py"),
            "--paths-file", str(out_csv),
            "--broker", args.broker,
            "--port", str(args.port),
@@ -118,7 +118,7 @@ def main():
     try:
         subprocess.check_call(cmd)
     except subprocess.CalledProcessError as e:
-        print(f"measure_v9.py exited with code {e.returncode}", file=sys.stderr)
+        print(f"measure_v11.py exited with code {e.returncode}", file=sys.stderr)
         sys.exit(e.returncode)
 
 if __name__ == "__main__":

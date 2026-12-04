@@ -1,31 +1,29 @@
 #!/usr/bin/env python3
-"""matrigs_measure.py -- RF-path sweeper for S53M Matrigs
+"""Measure VNA routes from a routing CSV and append ZeroII readings to measure.jsonl.
 
-* Drives every RF switch along a CSV-defined path list
-* Puts devices into TEST, triggers the ZeroII analyzer, logs JSONL
-* Uses MQTT v5 request-reply (Response-Topic) so we know instantly whether
-    a command succeeded (mirrors the GUI traffic verbatim)
+The CSV runner uses the daily runner's station lock, ownership checks and relay control.
 
 Run:
-    python3 measure_v8.py \
+    python3 measure_v11.py \
         --paths-file paths_ABcoverage.csv \
         --broker 10.0.10.9 --port 4883 \
         --output-dir data --debug
 """
 from __future__ import annotations
 import argparse
+import csv
+import fcntl
 import json
 import re
-import os
+import signal
 import sys
 import time
 import uuid
+from threading import Condition, Event
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Iterable, Optional
-from io import StringIO
 
-import pandas as pd
 import paho.mqtt.client as mqtt
 from paho.mqtt.properties import Properties
 from paho.mqtt.packettypes import PacketTypes
@@ -98,6 +96,20 @@ BANDS = {
     "B6"  : (50_000_000, 54_000_000),
 }
 
+A1_80_WINDOWS = ((3_500_000, 3_580_000), (3_660_000, 3_800_000))
+A1_80_COVERAGE = "3500–3580 and 3660–3800 kHz"
+CHECKPOINT_BAND = "B20"
+CHECKPOINT_HZ = 14_100_000
+CHECKPOINT_KINDS = {"checkpoint", "screen"}
+
+
+def measurement_frequency_supported(endpoint: str, frequency: int, *, kind: str = "") -> bool:
+    if kind in CHECKPOINT_KINDS:
+        return frequency == CHECKPOINT_HZ
+    return endpoint.partition(":")[0] != "A1-80" or any(
+        lo <= frequency <= hi for lo, hi in A1_80_WINDOWS
+    )
+
 # ##############################################################################
 # Utility helpers
 # ##############################################################################
@@ -143,8 +155,9 @@ def path_is_antenna(uid: str) -> bool:
     return (uid.startswith("A") and not uid.startswith("AB-")) or uid.startswith("LOAD")
 
 
-# make 50 measurements
-def band_frequencies(band: str, antenna: bool, count: int = 50) -> List[int]:
+def band_frequencies(band: str, antenna: bool, count: int = 50, *, endpoint: str = "", kind: str = "") -> List[int]:
+    if kind in CHECKPOINT_KINDS:
+        return [CHECKPOINT_HZ] if band == CHECKPOINT_BAND else []
     start, stop = BANDS[band]
     if antenna:
         # 1 kHz inward margin from each band edge
@@ -154,13 +167,14 @@ def band_frequencies(band: str, antenna: bool, count: int = 50) -> List[int]:
         span = hi - lo
 
         # Generate `count` equally-spaced sample freqs between lo and hi
-        return [
+        grid = [
             lo + int(i * span / (count - 1))
             for i in range(count)
         ]
     else:
         # Single mid-band point for non-antennas
-        return [start + (stop - start) // 2]
+        grid = [start + (stop - start) // 2]
+    return [f for f in grid if measurement_frequency_supported(endpoint, f)]
 
 
 def canonical_port(uid: str, token: str) -> str:
@@ -194,6 +208,8 @@ class MqttBus:
         self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, protocol=mqtt.MQTTv5)
         self.client.on_message = self._on_message
         self.status_cache: Dict[str, Dict] = {}
+        self.device_types: Dict[str, str] = {}
+        self.status_changed = Condition()
         self.rr_waiters: Dict[str, Any] = {}
         self.client.connect(host, port)
         self.client.loop_start()
@@ -206,29 +222,31 @@ class MqttBus:
     def send_commands_and_wait(self, commands: list[tuple], timeout: float = 1.0) -> bool:
         if not commands:
             return True
-        pending_replies = {}
+        pending_replies = {f"matrigs/0/measure/{uuid.uuid4().hex}": False for _ in commands}
+        all_replied = Event()
+
         def on_reply(topic):
             pending_replies[topic] = True
-        for topic, payload, ctype in commands:
-            resp_topic = f"matrigs/0/measure/{uuid.uuid4().hex}"
-            pending_replies[resp_topic] = False
-            self.rr_waiters[resp_topic] = lambda msg, t=resp_topic: on_reply(t)
-            self.client.subscribe(resp_topic)
-        for i, (topic, payload, ctype) in enumerate(commands):
-            resp_topic = list(pending_replies.keys())[i]
-            props = Properties(PacketTypes.PUBLISH)
-            props.ResponseTopic = resp_topic
-            props.ContentType = ctype
-            if self.debug:
-                print(f"[{timestamp()}] >>> {topic} {payload}")
-            self.client.publish(topic, payload, properties=props)
-        deadline = time.time() + timeout
-        while time.time() < deadline and not all(pending_replies.values()):
-            time.sleep(0.05)
-        for resp_topic in pending_replies.keys():
-            self.client.unsubscribe(resp_topic)
-            self.rr_waiters.pop(resp_topic, None)
-        if not all(pending_replies.values()):
+            if all(pending_replies.values()):
+                all_replied.set()
+
+        try:
+            for resp_topic in pending_replies:
+                self.rr_waiters[resp_topic] = lambda msg, t=resp_topic: on_reply(t)
+                self.client.subscribe(resp_topic)
+            for resp_topic, (topic, payload, ctype) in zip(pending_replies, commands):
+                props = Properties(PacketTypes.PUBLISH)
+                props.ResponseTopic = resp_topic
+                props.ContentType = ctype
+                if self.debug:
+                    print(f"[{timestamp()}] >>> {topic} {payload}")
+                self.client.publish(topic, payload, properties=props)
+            received = all_replied.wait(timeout)
+        finally:
+            for resp_topic in pending_replies:
+                if self.rr_waiters.pop(resp_topic, None) is not None:
+                    self.client.unsubscribe(resp_topic)
+        if not received:
             if self.debug:
                 missed = [k for k, v in pending_replies.items() if not v]
                 print(f"[{timestamp()}] [WARN] send_commands_and_wait timed out. No reply for: {missed}")
@@ -236,12 +254,15 @@ class MqttBus:
         return True
 
     def wait_status(self, uid: str, predicate, timeout: float) -> bool:
-        deadline = time.time() + timeout
-        while time.time() < deadline:
-            if predicate(self.status_cache.get(uid, {})):
-                return True
-            time.sleep(0.05)
-        return False
+        with self.status_changed:
+            return self.status_changed.wait_for(
+                lambda: predicate(self.status_cache.get(uid, {})), timeout
+            )
+
+    def store_status(self, uid, value):
+        with self.status_changed:
+            self.status_cache[uid] = value
+            self.status_changed.notify_all()
 
     def _on_message(self, _client, _userdata, msg: mqtt.MQTTMessage):
         topic = msg.topic
@@ -254,10 +275,12 @@ class MqttBus:
             return
         try:
             if topic == Analyzer.DATA_TOPIC:
-                self.status_cache[topic] = json.loads(payload_raw)
+                if not msg.retain:
+                    self.store_status(topic, json.loads(payload_raw))
             elif topic.startswith("matrigs/0/dt/") and "/d/" in topic:
                 uid = topic.split("/d/")[1]
-                self.status_cache[uid] = json.loads(payload_raw)
+                self.device_types[uid] = topic.split("/")[3]
+                self.store_status(uid, json.loads(payload_raw))
         except json.JSONDecodeError:
             if self.debug:
                 print(f"[{timestamp()}] [WARN] Could not decode JSON from topic {topic}: {payload_raw}")
@@ -411,214 +434,264 @@ class Analyzer:
         self.debug = debug
 
     def measure(self, freq: int) -> dict | None:
-        self.bus.client.publish(self.CMD_TOPIC, str(freq))
-        def ok(payload):
-            return isinstance(payload, dict) and payload.get("f") == freq
-        if self.bus.wait_status(self.DATA_TOPIC, ok, ANALYZER_TIMEOUT):
-            return self.bus.status_cache.get(self.DATA_TOPIC)
+        with self.bus.status_changed:
+            self.bus.status_cache.pop(self.DATA_TOPIC, None)
+            self.bus.client.publish(self.CMD_TOPIC, str(freq))
+
+            def ok(payload):
+                return isinstance(payload, dict) and payload.get("f") == freq
+
+            if self.bus.wait_status(self.DATA_TOPIC, ok, ANALYZER_TIMEOUT):
+                return self.bus.status_cache[self.DATA_TOPIC]
         return None
+
 
 # ##############################################################################
 # Main runner
 # ##############################################################################
 
-def run(paths_csv: Path, broker: str, port: int, output_dir: Path, debug: bool, verbose: bool, freq: Optional[int] = None):
-    output_dir.mkdir(parents=True, exist_ok=True)
-    jsonl_path = output_dir / "measure.jsonl"
-    bus = MqttBus(broker, port, debug)
-    switches = SwitchController(bus, debug)
-    analyzer = Analyzer(bus, debug)
 
-    all_controlled_devices = set()
-    
-    time.sleep(0.5)
-    for uid, status in bus.status_cache.items():
-        if status.get("MODE") == "TEST":
-            if debug:
-                print(f"[{timestamp()}] [DEBUG] Pre-flight: device {uid} is in TEST, restoring to NORMAL")
-            switches.restore_device(uid)
-    try:
-        if debug:
-            print(f"[{timestamp()}] [DEBUG] Reading file from: {paths_csv}")
-        file_content = paths_csv.read_text(encoding="utf-8")
-        df = pd.read_csv(StringIO(file_content), dtype=str)
-        print("Columns read from CSV:", list(df.columns))
-        
-        df.columns = df.columns.str.strip()          # keep this strip line
-        rename_map = {
-            "Antenna": "AB",
-            "Destination": "AB",
-            "DEST": "AB",        # handle your CSV
-        }
-        df.rename(columns=rename_map, inplace=True)
+def read_csv_routes(paths_csv: Path, freq: Optional[int]):
+    from daily_plan import SOURCE, physical_path
 
-        if "AB" not in df.columns:
-            raise ValueError(f"'AB' column still missing. Found: {list(df.columns)}")
-        
-    except FileNotFoundError:
-        print(f"[{timestamp()}] FATAL: The paths file could not be found at '{paths_csv}'", file=sys.stderr)
-        sys.exit(1)
-    except Exception as e:
-        print(f"[{timestamp()}] FATAL: Failed to read or parse the CSV file. Error: {e}", file=sys.stderr)
-        sys.exit(1)
+    routes = []
+    non_vna_rows = 0
+    with paths_csv.open(encoding="utf-8-sig", newline="") as source:
+        reader = csv.DictReader(source)
+        reader.fieldnames = [name.strip() for name in reader.fieldnames or []]
+        destination = next(
+            (
+                name
+                for name in ("AB", "Antenna", "Destination", "DEST")
+                if name in reader.fieldnames
+            ),
+            None,
+        )
+        if destination is None or "Path" not in reader.fieldnames:
+            raise ValueError("CSV requires a destination column and a Path column")
+        for row in reader:
+            path_text = (row["Path"] or "").strip()
+            reported_port = (row.get("ABPORT") or row.get("DESTPORT") or "").strip()
+            # paths_all_with_AB appends five-field switch rows to a four-field antenna export.
+            if row.get(None) and reader.fieldnames == [
+                "RTX",
+                "Antenna",
+                "Hops",
+                "Path",
+            ]:
+                if len(row[None]) != 1 or not path_text.isdigit():
+                    raise ValueError(
+                        f"CSV line {reader.line_num} has unexpected fields"
+                    )
+                reported_port, path_text = row["Hops"].strip(), row[None][0].strip()
+            pins = [pin.strip() for pin in path_text.split("->")]
+            if len(pins) < 2 or any(
+                pin.count(":") != 1 or not all(pin.split(":")) for pin in pins
+            ):
+                raise ValueError(f"CSV line {reader.line_num} has an invalid RF path")
+            endpoint = pins[-1]
+            uid, port = endpoint.split(":")
+            dest = (row[destination] or "").strip()
+            if dest not in (uid, endpoint) or (reported_port and reported_port != port):
+                raise ValueError(
+                    f"CSV line {reader.line_num}: destination disagrees with {endpoint}"
+                )
+            if uid == "A1-80" and port != "1":
+                raise ValueError(f"Invalid A1-80 terminal {endpoint}")
+            if pins[0] != SOURCE:
+                non_vna_rows += 1
+                continue
+            if not physical_path(pins) or pins[-2].split(":")[0] == uid:
+                print(
+                    f"Skipping CSV line {reader.line_num}. The route re-enters a device or terminal.",
+                    file=sys.stderr,
+                )
+                continue
+            if freq is not None and not measurement_frequency_supported(uid, freq):
+                print(
+                    f"Skipping {endpoint} at {freq} Hz. A1-80 supports {A1_80_COVERAGE}.",
+                    file=sys.stderr,
+                )
+                continue
+            routes.append(dict(endpoint=endpoint, path=pins, path_text=path_text))
+    if non_vna_rows:
+        print(
+            f"Skipping {non_vna_rows} route(s) with sources other than {SOURCE}.",
+            file=sys.stderr,
+        )
+    if not routes:
+        raise ValueError("No eligible VNA route for the requested measurement")
+    return routes
 
-    # --- Column renaming for compatibility ---
-    if "Antenna" in df.columns and "AB" not in df.columns:
-        df.rename(columns={"Antenna": "AB"}, inplace=True)
-    if "Destination" in df.columns and "AB" not in df.columns:
-        df.rename(columns={"Destination": "AB"}, inplace=True)
-    if "ABPORT" not in df.columns:
-        df.insert(2, "ABPORT", "RX")
-    # --- END ---
 
-    unnamed = [c for c in df.columns if c.startswith("Unnamed")]
-    if unnamed:
-        df["Path"] = df[["Path"] + unnamed].fillna("").agg(",".join, axis=1).str.strip(",")
-        df.drop(columns=unnamed, inplace=True)
+def csv_jobs(routes, devices, freq):
+    from daily_plan import terminated_input
 
-    # MODIFIED: Pre-process all paths to prepare for optimized selection
-    paths_to_measure = []
-    for i, row in df.iterrows():
-        dst_uid = row["AB"]
-        path_str = row["Path"]
-        device_map = extract_device_port_map(path_str)
-        filtered_map = {uid: port for uid, port in device_map.items() if not is_ignored(uid)}
-        paths_to_measure.append({
-            "index": i,
-            "dst_uid": dst_uid,
-            "path_str": path_str,
-            "device_map": filtered_map
-        })
+    jobs = []
+    for route in routes:
+        endpoint = route["endpoint"]
+        uid, _ = endpoint.split(":")
+        pins = [pin.split(":") for pin in route["path"]]
+        missing = {device for device, _ in pins if device not in devices}
+        if missing:
+            print(
+                f"Skipping {endpoint}. Missing station inventory for {', '.join(sorted(missing))}.",
+                file=sys.stderr,
+            )
+            continue
+        dtype = devices[uid]["type"]
+        if any(devices[device]["type"] == "RTX" for device, _ in pins):
+            raise ValueError("A measurement path cannot contain a QSO transceiver")
+        checkpoint = terminated_input(devices, endpoint)
+        if checkpoint:
+            kind = "checkpoint"
+        elif dtype == "ANTENNA":
+            kind = "antenna"
+        elif endpoint == "LOAD-2KA:1" and dtype == "LOAD":
+            kind = "reference"
+        else:
+            print(
+                f"Skipping {endpoint}. It is not a measurement endpoint.",
+                file=sys.stderr,
+            )
+            continue
+        compatible = [
+            band
+            for band in BANDS
+            if all(
+                ("*" in devices[device]["bands"] or band in devices[device]["bands"])
+                and (port not in BANDS or port == band)
+                for device, port in pins
+            )
+        ]
+        if checkpoint:
+            compatible = [band for band in compatible if band == CHECKPOINT_BAND]
+        if uid == "A1-80":
+            compatible = [band for band in compatible if band == "B80"]
+        if freq is not None:
+            compatible = [
+                band for band in compatible if BANDS[band][0] <= freq <= BANDS[band][1]
+            ]
+        if not compatible or (
+            freq is not None
+            and not measurement_frequency_supported(endpoint, freq, kind=kind)
+        ):
+            print(
+                f"Skipping {endpoint}. No supported measurement at the requested frequency.",
+                file=sys.stderr,
+            )
+            continue
+        # Preserve the endpoint's advertised band preference on compatible paths.
+        band = next((b for b in compatible if b in devices[uid]["bands"]), None)
+        if band is None:
+            band = next((b for b in compatible if b in route["path_text"]), None)
+        if band is None:
+            band = "B20" if "B20" in compatible else compatible[0]
+        grid = (
+            [freq]
+            if freq is not None
+            else band_frequencies(band, kind == "antenna", endpoint=endpoint, kind=kind)
+        )
+        if not grid:
+            raise ValueError(
+                f"Empty measurement frequency grid for {endpoint} on {band}"
+            )
+        jobs.append(dict(route, kind=kind, band=band, frequencies=grid))
+    if not jobs:
+        raise ValueError("No eligible measurement route at the requested frequency")
+    return jobs
 
-    if debug:
-        print(f"[{timestamp()}] [DEBUG] Pre-processed {len(paths_to_measure)} paths for optimized run.")
 
-    previous_device_map = {}
-    measured_count = 0
+def run(
+    paths_csv: Path,
+    broker: str,
+    port: int,
+    output_dir: Path,
+    debug: bool,
+    verbose: bool,
+    freq: Optional[int] = None,
+):
+    # The daily modules use the MQTT primitives defined above.
+    from daily import DailyBus, ROUTED, STATION_LOCK, Station
+    from station_errors import AcquisitionError
 
-    try:
-        with jsonl_path.open("a", encoding="utf-8") as fh:
-            while paths_to_measure:
-                best_path_index = -1
-                min_distance = float('inf')
-                previous_devices = set(previous_device_map.keys())
+    routes = read_csv_routes(paths_csv, freq)
+    with STATION_LOCK.open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as err:
+            raise RuntimeError("The station is already in use") from err
+        bus = DailyBus(broker, port, debug)
+        station = None
+        try:
+            required = {pin.split(":")[0] for route in routes for pin in route["path"]}
+            bus.wait_status(
+                "VNA-RE",
+                lambda _: required.issubset(bus.device_types)
+                and required.issubset(bus.status_cache),
+                timeout=2,
+            )
+            devices = {
+                uid: dict(
+                    type=bus.device_types[uid],
+                    bands=bus.status_cache[uid].get("bands", "").split(),
+                )
+                for uid in required
+                if uid in bus.device_types and uid in bus.status_cache
+            }
+            if devices.get("VNA-RE", {}).get("type") != "VNA":
+                raise AcquisitionError("Missing VNA-RE source in the station inventory")
+            jobs = csv_jobs(routes, devices, freq)
+            if not bus.wait_status(
+                ROUTED,
+                lambda _: isinstance(bus.status_cache.get(ROUTED), dict),
+                timeout=2,
+            ):
+                raise RuntimeError("Missing station route occupancy")
+            station = Station(bus, devices)
+            output_dir.mkdir(parents=True, exist_ok=True)
+            failed = 0
+            with (output_dir / "measure.jsonl").open("a", encoding="utf-8") as out:
+                while jobs:
+                    job = min(jobs, key=station.switching_cost)
+                    jobs.remove(job)
+                    base = dict(
+                        source=job["path"][0],
+                        destination=job["endpoint"].split(":")[0],
+                        endpoint=job["endpoint"],
+                        path=job["path_text"],
+                        band=job["band"],
+                    )
+                    f = None
+                    try:
+                        station.prepare(job)
+                        for f in job["frequencies"]:
+                            point = dict(station.read(job, f), **base, ts=utc_now())
+                            log_result(point, out)
+                            if verbose:
+                                print(
+                                    f'{job["endpoint"]} at {f} Hz: SWR {point["SWR"]}'
+                                )
+                    except RuntimeError as err:
+                        log_result(dict(base, f=f, error=str(err), ts=utc_now()), out)
+                        if isinstance(err, AcquisitionError):
+                            raise
+                        failed += 1
+                        station.restore_owned()
+            if failed:
+                raise RuntimeError(
+                    f"{failed} measurement route(s) failed. See {output_dir / 'measure.jsonl'}"
+                )
+        finally:
+            try:
+                if station is not None:
+                    station.restore_owned()
+                    station.wait_for_relays()
+            finally:
+                bus.client.disconnect()
+                bus.client.loop_stop()
 
-                for i, candidate_path in enumerate(paths_to_measure):
-                    candidate_devices = set(candidate_path["device_map"].keys())
-                    distance = len(previous_devices.symmetric_difference(candidate_devices))
-                    if distance < min_distance:
-                        min_distance = distance
-                        best_path_index = i
-                
-                current_path_info = paths_to_measure.pop(best_path_index)
-                
-                device_map = current_path_info["device_map"]
-                path_str = current_path_info["path_str"]
-                dst_uid = current_path_info["dst_uid"] 
-                start_uid = path_str.split("->")[0].strip()
-                destination_token = path_str.split("->")[-1].strip()
 
-                base_log_record = {"ts": utc_now(), "source": start_uid, "destination": dst_uid, "path": path_str}
-                if debug:
-                    print(f"\n[{timestamp()}] [DEBUG] Best next path (Row {current_path_info['index']}) found with score {min_distance}")
-                    print(f"[{timestamp()}] [DEBUG] Path: {path_str}")
-
-                all_controlled_devices.update(device_map.keys())
-
-                devices_to_restore = previous_devices - set(device_map.keys())
-                if devices_to_restore:
-                    switches.restore_path(devices_to_restore)
-
-                if not device_map:
-                    log_result({**base_log_record, "error": "no_devices"}, fh)
-                    continue
-                
-                last_device_in_map = list(device_map.keys())[-1] if device_map else None
-                if last_device_in_map == dst_uid and dst_uid.startswith("AB-"):
-                    if debug:
-                        print(f"[{timestamp()}] [DEBUG] Endpoint is '{dst_uid}'. Skipping commands to this device.")
-                    device_map.pop(last_device_in_map)
-                
-                band_code = next((b for b in BANDS if b in dst_uid), None)
-                if not band_code:
-                    device_status = bus.status_cache.get(dst_uid, {})
-                    device_band_str = device_status.get("BANDS", device_status.get("bands", ""))
-                    if isinstance(device_band_str, str) and device_band_str:
-                        band_code = next((b for b in BANDS if b in device_band_str.split()), None)
-                if not band_code:
-                    band_code = next((b for b in BANDS if b in path_str), "B20")
-                
-                if verbose:
-                    print(f"[{timestamp()}] [INFO] Path: {start_uid} -> {destination_token} ({band_code})")
-                
-                path_ok = switches.program_path(device_map, band_code)
-                
-                if path_ok:
-                    time.sleep(0.025)  # 25 ms
-                    
-                    if freq:
-                        # If a single frequency is provided via CLI, use only it
-                        freqs = [freq]
-                        if verbose:
-                            print(f"[*] Measuring at single specified frequency: {freq/1e6:,.4f} MHz")
-                    else:
-                        # Otherwise, perform the full band sweep as before
-                        freqs = band_frequencies(band_code, path_is_antenna(dst_uid))
-                    
-                    source_uid = start_uid.split(":")[0]
-                    for f in freqs:
-                        if dst_uid == "A1-80":
-                            # New Pattern: Set frequency first
-                            switches.set_rtx_frequency(source_uid, band_code, f)
-                            time.sleep(0.02)
-                            # Then toggle the antenna sink for the measurement
-                            switches.set_antenna_sink_selected("A1-80", band_code, False)
-                            time.sleep(0.02)
-                            switches.set_antenna_sink_selected("A1-80", band_code, True)
-                            time.sleep(0.02)
-                        else:
-                            switches.set_rtx_frequency(source_uid, band_code, f)
-                        res = analyzer.measure(f)
-                        if verbose:
-                            if res:
-                                display_res = res.copy()
-                                for key in ["ts", "path", "band", "f", "source", "destination"]:
-                                    display_res.pop(key, None)
-                                print(f"  > [{timestamp()}] Freq: {f/1e6:,.4f} MHz, Result: {json.dumps(display_res)}")
-                            else:
-                                print(f"  > [{timestamp()}] Freq: {f/1e6:,.4f} MHz, Result: Analyzer Timeout")
-                        if res:
-                            res.update({**base_log_record, "band": band_code})
-                            log_result(res, fh)
-                        else:
-                            log_result({**base_log_record, "band": band_code, "f": f, "error": "analyzer_timeout"}, fh)
-                else:
-                    if verbose:
-                        print(f"  > [{timestamp()}] ERROR: Path setup failed.")
-                    log_result({**base_log_record, "error": "path_unready"}, fh)
-
-                previous_device_map = device_map.copy()
-                measured_count += 1
-                if debug:
-                    print(f"[{timestamp()}] [DEBUG] Path {measured_count}/{len(df)} finished. Waiting...")
-                time.sleep(0.1)
-
-    except KeyboardInterrupt:
-        print(f"\n[{timestamp()}] Interrupted by user. Restoring all devices to NORMAL mode...", file=sys.stderr)
-        if all_controlled_devices:
-            switches.restore_path(all_controlled_devices)
-            time.sleep(1)
-            print(f"[{timestamp()}] Cleanup complete.", file=sys.stderr)
-        raise
-    finally:
-        if all_controlled_devices:
-            print(f"[{timestamp()}] [INFO] Run finished. Restoring all controlled devices to NORMAL mode.")
-            switches.restore_path(all_controlled_devices)
-    
-    if debug:
-        print(f"\n[{timestamp()}] [DEBUG] saved results to {jsonl_path}")
-
-        
 # ##############################################################################
 # CLI
 # ##############################################################################
@@ -629,13 +702,34 @@ def main():
     ap.add_argument("--port", type=int, default=4883)
     ap.add_argument("--output-dir", type=Path, default=Path("data/measurements"))
     ap.add_argument("--debug", action="store_true")
-    ap.add_argument("-v", "--verbose", action="store_true", help="Show start/end devices and measurement results")
-    ap.add_argument("--freq", type=int, help="Measure only at this single frequency in Hz.")
+    ap.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="Show start/end devices and measurement results",
+    )
+    ap.add_argument(
+        "--freq", type=int, help="Measure only at this single frequency in Hz."
+    )
     args = ap.parse_args()
+    from daily import stop_on_termination
+
+    signal.signal(signal.SIGTERM, stop_on_termination)
     try:
-        run(args.paths_file, args.broker, args.port, args.output_dir, args.debug, args.verbose, args.freq)
+        run(
+            args.paths_file,
+            args.broker,
+            args.port,
+            args.output_dir,
+            args.debug,
+            args.verbose,
+            args.freq,
+        )
     except KeyboardInterrupt:
         sys.exit(130)
+    except (OSError, ValueError, RuntimeError) as err:
+        ap.error(str(err))
+
 
 if __name__ == "__main__":
     main()
