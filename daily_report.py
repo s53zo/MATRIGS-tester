@@ -1198,6 +1198,14 @@ def make_report(folder, baseline=None, delta=0.3, limit=None, reflection_floor=0
             "Scheduled band-specific connections without a complete reading",
             sorted(scheduled_bands - seen_bands),
         )
+    estimate = plan.get("switching_estimate")
+    if estimate:
+        body += (
+            "<details><summary>Relay switching</summary>"
+            f"<p>Initial plan including final restoration: {int(estimate['output_changes'])} estimated relay output changes "
+            f"and {int(estimate['device_writes'])} device commands.</p>"
+            f"<p>Confirmed device commands during this run: {int(m.get('writes', 0))}.</p></details>"
+        )
     body += f'<h2>Detailed measurements</h2><p>Review thresholds: load or checkpoint SWR above {limit:g}, or an absolute SWR change of {delta:g} at the same frequency and route. Recent comparison uses the pointwise median of 3–7 prior measured days. Complex reflection uses R and X at 50 Ω with a minimum change of {reflection_floor:g} and four times the historical median scatter. Accepted baseline: {escape(str(baseline or "none"))}.</p>'
     body += '<button class="btn" id="expand">Expand measured tests</button> <button class="btn" id="collapse">Collapse details</button>'
     for kind, title in (
@@ -1224,7 +1232,12 @@ def make_report(folder, baseline=None, delta=0.3, limit=None, reflection_floor=0
             gaps=[],
             uncovered=[],
         )
-        for field in ("route_catalog", "coverage_targets", "no_vna_route"):
+        for field in (
+            "route_catalog",
+            "coverage_targets",
+            "no_vna_route",
+            "switching_estimate",
+        ):
             diag.pop(field, None)
         diag["planned_connections"] = sorted(
             {

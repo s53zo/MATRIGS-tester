@@ -289,6 +289,39 @@ class RelayTests(unittest.TestCase):
         )
         return station
 
+    def test_prepare_overlaps_independent_relays_and_keeps_shared_selection(self):
+        station = self.station_with_relay_clock(
+            {u: {"type": "2x1"} for u in ("S", "T", "A-ANT")}
+        )
+        for uid in ("S", "T", "A-ANT"):
+            self.bus.status_cache[uid] = {
+                "MODE": "NORMAL",
+                "INTERNAL": {"1-A": {"selected": False}, "2-A": {"selected": False}},
+            }
+        job = dict(
+            kind="antenna",
+            endpoint="A-ANT:1",
+            band="B20",
+            path=["VNA-RE:A", "S:1", "S:A", "T:1", "T:A", "A-ANT:1"],
+        )
+        station.prepare(job)
+        station.read(job, 14_100_000)
+        self.assertEqual(
+            self.commands,
+            [
+                ("S", "MODE", 0),
+                ("T", "MODE", 0),
+                ("S", "INTERNAL", 0.05),
+                ("T", "INTERNAL", 0.05),
+            ],
+        )
+        self.assertAlmostEqual(self.now, 0.10)
+        other = dict(job, path=["VNA-RE:A", "S:1", "S:A", "T:2", "T:A", "A-ANT:1"])
+        station.prepare(other)
+        station.read(other, 14_100_000)
+        self.assertEqual(self.commands[4:], [("T", "INTERNAL", 0.10)])
+        self.assertAlmostEqual(self.now, 0.15)
+
     def test_independent_relays_settle_together_and_spots_return_immediately(self):
         station = self.station_with_relay_clock(
             {u: {"type": "2x1"} for u in ("S", "T")}

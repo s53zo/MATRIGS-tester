@@ -1,20 +1,20 @@
 {
-  "created": "2026-12-04T19:51:16Z",
+  "created": "2026-12-04T20:15:44Z",
   "diagram": "http://10.0.10.9/diagram.xml",
   "uncovered_bands": [
     "B10 AMP-12:IN-OUT",
     "B10 AMP-1:IN-OUT",
     "B10 AMP-2:IN-OUT",
+    "B10 AMP-3:IN-OUT",
     "B10 AMP-4:IN-OUT",
-    "B10 AMP-A:IN-OUT",
+    "B10 AMP-5:IN-OUT",
     "B10 BPF-TX-A:1-A",
     "B10 BPF-TX-B:1-A",
     "B15 AMP-12:IN-OUT",
     "B15 AMP-1:IN-OUT",
     "B15 AMP-2:IN-OUT",
-    "B15 AMP-3:IN-OUT",
     "B15 AMP-4:IN-OUT",
-    "B15 AMP-A:IN-OUT",
+    "B15 AMP-5:IN-OUT",
     "B15 BPF-TX-A:1-A",
     "B15 BPF-TX-B:1-A",
     "B160 AMP-12:IN-OUT",
@@ -41,7 +41,6 @@
     "B80 AMP-12:IN-OUT",
     "B80 AMP-1:IN-OUT",
     "B80 AMP-3:IN-OUT",
-    "B80 AMP-4:IN-OUT",
     "B80 AMP-5:IN-OUT",
     "B80 AMP-A:IN-OUT",
     "B80 AMP-B:IN-OUT",
@@ -59,7 +58,8 @@
         "B15",
         "B10",
         "B6"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "RTX-A1": {
       "type": "RTX",
@@ -71,7 +71,8 @@
         "B15",
         "B10",
         "B6"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "RTX-A2": {
       "type": "RTX",
@@ -83,7 +84,8 @@
         "B15",
         "B10",
         "B6"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "RTX-A3": {
       "type": "RTX",
@@ -95,7 +97,8 @@
         "B15",
         "B10",
         "B6"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "RTX-B1": {
       "type": "RTX",
@@ -107,7 +110,8 @@
         "B15",
         "B10",
         "B6"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "RTX-B2": {
       "type": "RTX",
@@ -119,7 +123,8 @@
         "B15",
         "B10",
         "B6"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "RTX-B4": {
       "type": "RTX",
@@ -131,13 +136,15 @@
         "B15",
         "B10",
         "B6"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "BPF-RX-HORLOOP": {
       "type": "BPF",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "bpf-6pin"
     },
     "BPF-TX-A": {
       "type": "BPF",
@@ -148,13 +155,15 @@
         "B20",
         "B15",
         "B10"
-      ]
+      ],
+      "relay_driver": "bpf-6pin"
     },
     "BPF-TX-B-BYPASS": {
       "type": "BPF",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "BPF-TX-B": {
       "type": "BPF",
@@ -165,115 +174,134 @@
         "B20",
         "B15",
         "B10"
-      ]
+      ],
+      "relay_driver": "bpf-6pin"
     },
     "BPF-A2-HP10": {
       "type": "BPF",
       "bands": [
         "B10"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A2-HP15": {
       "type": "BPF",
       "bands": [
         "B15"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A2-HP20": {
       "type": "BPF",
       "bands": [
         "B20"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A2-HP40": {
       "type": "BPF",
       "bands": [
         "B40"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A3-HP10": {
       "type": "BPF",
       "bands": [
         "B10"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A3-HP15": {
       "type": "BPF",
       "bands": [
         "B15"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A3-HP20": {
       "type": "BPF",
       "bands": [
         "B20"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A3-HP80": {
       "type": "BPF",
       "bands": [
         "B80"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A3-HP160": {
       "type": "BPF",
       "bands": [
         "B160"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A3-HP40": {
       "type": "BPF",
       "bands": [
         "B40"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A1-HP20": {
       "type": "BPF",
       "bands": [
         "B20"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A1-HP40": {
       "type": "BPF",
       "bands": [
         "B40"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A1-HP160": {
       "type": "BPF",
       "bands": [
         "B160"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A1-HP15": {
       "type": "BPF",
       "bands": [
         "B15"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A1-HP10": {
       "type": "BPF",
       "bands": [
         "B10"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "BPF-A1-HP80": {
       "type": "BPF",
       "bands": [
         "B80"
-      ]
+      ],
+      "relay_driver": "onlyfans-1pin"
     },
     "AMP-B160": {
       "type": "AMP",
       "bands": [
         "B160"
-      ]
+      ],
+      "relay_driver": "amp-handler"
     },
     "AMP-B40": {
       "type": "AMP",
       "bands": [
         "B40"
-      ]
+      ],
+      "relay_driver": "amp-handler"
     },
     "AMP-12": {
       "type": "AMP",
@@ -285,7 +313,8 @@
         "B15",
         "B10",
         "B6"
-      ]
+      ],
+      "relay_driver": "amp-handler"
     },
     "AMP-4": {
       "type": "AMP",
@@ -296,7 +325,8 @@
         "B20",
         "B15",
         "B10"
-      ]
+      ],
+      "relay_driver": "amp-handler"
     },
     "AMP-B": {
       "type": "AMP",
@@ -308,7 +338,8 @@
         "B15",
         "B10",
         "B6"
-      ]
+      ],
+      "relay_driver": "amp-handler"
     },
     "AMP-A": {
       "type": "AMP",
@@ -319,7 +350,8 @@
         "B20",
         "B15",
         "B10"
-      ]
+      ],
+      "relay_driver": "amp-handler"
     },
     "AMP-2": {
       "type": "AMP",
@@ -331,7 +363,8 @@
         "B15",
         "B10",
         "B6"
-      ]
+      ],
+      "relay_driver": "amp-handler"
     },
     "AMP-3": {
       "type": "AMP",
@@ -343,7 +376,8 @@
         "B15",
         "B10",
         "B6"
-      ]
+      ],
+      "relay_driver": "amp-handler"
     },
     "AMP-1": {
       "type": "AMP",
@@ -355,7 +389,8 @@
         "B15",
         "B10",
         "B6"
-      ]
+      ],
+      "relay_driver": "amp-handler"
     },
     "AMP-5": {
       "type": "AMP",
@@ -366,19 +401,22 @@
         "B20",
         "B15",
         "B10"
-      ]
+      ],
+      "relay_driver": "amp-handler"
     },
     "A3-6": {
       "type": "ANTENNA",
       "bands": [
         "B6"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A-RX-K9AY": {
       "type": "ANTENNA",
       "bands": [
         "B160"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A-HORLOOP": {
       "type": "ANTENNA",
@@ -389,7 +427,8 @@
         "B20",
         "B15",
         "B10"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A-BEV310": {
       "type": "ANTENNA",
@@ -397,7 +436,8 @@
         "B160",
         "B80",
         "B40"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A-BEV045": {
       "type": "ANTENNA",
@@ -405,43 +445,50 @@
         "B160",
         "B80",
         "B40"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A2-6": {
       "type": "ANTENNA",
       "bands": [
         "B6"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A1-6": {
       "type": "ANTENNA",
       "bands": [
         "B6"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A1-10-1": {
       "type": "ANTENNA",
       "bands": [
         "B10"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A1-10-2": {
       "type": "ANTENNA",
       "bands": [
         "B10"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A1-10-IN": {
       "type": "ANTENNA",
       "bands": [
         "B10"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A1-10-OUT": {
       "type": "ANTENNA",
       "bands": [
         "B10"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A-INB-E": {
       "type": "ANTENNA",
@@ -449,7 +496,8 @@
         "B20",
         "B15",
         "B10"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A2-OB11-3": {
       "type": "ANTENNA",
@@ -457,7 +505,8 @@
         "B20",
         "B15",
         "B10"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A3-OB17-4": {
       "type": "ANTENNA",
@@ -466,61 +515,71 @@
         "B20",
         "B15",
         "B10"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A2-RX-80": {
       "type": "ANTENNA",
       "bands": [
         "B80"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A2-40": {
       "type": "ANTENNA",
       "bands": [
         "B40"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A3-160": {
       "type": "ANTENNA",
       "bands": [
         "B160"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A3-80": {
       "type": "ANTENNA",
       "bands": [
         "B80"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A1-15": {
       "type": "ANTENNA",
       "bands": [
         "B15"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A1-160": {
       "type": "ANTENNA",
       "bands": [
         "B160"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A1-80": {
       "type": "ANTENNA",
       "bands": [
         "B80"
-      ]
+      ],
+      "relay_driver": "ob804020-80m-3pin"
     },
     "A1-40": {
       "type": "ANTENNA",
       "bands": [
         "B40"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A1-20": {
       "type": "ANTENNA",
       "bands": [
         "B20"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "A-INB-W": {
       "type": "ANTENNA",
@@ -528,571 +587,666 @@
         "B20",
         "B15",
         "B10"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "6na4-INBAND": {
       "type": "RX6to4",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "6na4-s55hh-12pin"
     },
     "6na4-MAIN": {
       "type": "RX6to4",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "6na4-s55hh-12pin"
     },
     "HP2x8-ANT1": {
       "type": "2x8",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x8-4o3a-eth"
     },
     "HP2x8-ANT3": {
       "type": "2x8",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x8-4o3a-16pin"
     },
     "HP2x8-ANT2": {
       "type": "2x8",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x8-4o3a-eth"
     },
     "HP2x8-TX-B": {
       "type": "2x8",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x8-4o3a-eth"
     },
     "HP2x8-TX-A": {
       "type": "2x8",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x8-4o3a-eth"
     },
     "AB-8A-40": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-AMP-B": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-AMP-A": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-AMP-B160": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-AMP-B40": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-8A-160": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-AMP-2": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-B3-VNA": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-1pin"
     },
     "AB-B-2": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "AB-AMP-3": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-AMP-5Y": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-C12-2": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-AMP-1": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-AMP-4": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-AMP-5": {
       "type": "2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "RX2x4-B1": {
       "type": "2x4",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x4rx-s55hh-5pin"
     },
     "RX2x4-B2": {
       "type": "2x4",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x4rx-s55hh-5pin"
     },
     "RX2x4-A2": {
       "type": "2x4",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x4rx-s55hh-5pin"
     },
     "RX2x4-A1": {
       "type": "2x4",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x4rx-s55hh-5pin"
     },
     "AB-A2": {
       "type": "RXTX1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "tr-ts890-serial"
     },
     "AB-A3": {
       "type": "RXTX1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "tr-flexradio-eth"
     },
     "AB-B2": {
       "type": "RXTX1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "tr-ts590-serial"
     },
     "AB-A1": {
       "type": "RXTX1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "tr-ts890-serial"
     },
     "AB-B1": {
       "type": "RXTX1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "tr-ts890-serial"
     },
     "AB-B3": {
       "type": "RXTX1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "AB-B4": {
       "type": "RXTX1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "AB-TX-A2": {
       "type": "1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "1x2-s52ka-2pin"
     },
     "AB-TX-A3": {
       "type": "1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "1x2-s52ka-2pin"
     },
     "AB-TX-B2": {
       "type": "1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "1x2-s52ka-2pin"
     },
     "AB-TX-A1": {
       "type": "1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "1x2-s52ka-2pin"
     },
     "AB-TX-B1": {
       "type": "1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "1x2-s52ka-2pin"
     },
     "AB-C12-1": {
       "type": "1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "1x2-s52ka-2pin"
     },
     "AB-TX-B3": {
       "type": "1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "1x2-s52ka-2pin"
     },
     "AB-B-1": {
       "type": "1x2",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "1x2-1pin"
     },
     "HPSM-B": {
       "type": "HPSM",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "sm-sj2w-4pin"
     },
     "HPSM-A": {
       "type": "HPSM",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "sm-sj2w-4pin"
     },
     "HP6x1-ANT3-2": {
       "type": "6x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "6x1-6pin"
     },
     "HP6x1-ANT3-1": {
       "type": "6x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "6x1-6pin"
     },
     "HP6x1-ANT2-2": {
       "type": "6x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "6x1-6pin"
     },
     "HP6x1-ANT2-1": {
       "type": "6x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "6x1-6pin"
     },
     "HP6x1-ANT1-2": {
       "type": "6x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "6x1-6pin"
     },
     "HP6x1-ANT1-1": {
       "type": "6x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "6x1-6pin"
     },
     "LP6x1-A": {
       "type": "6x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "6x1-6pin"
     },
     "LP6x1-B": {
       "type": "6x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "6x1-6pin"
     },
     "LPSM-B": {
       "type": "LPSM",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "sm-sj2w-4pin"
     },
     "LPSM-A": {
       "type": "LPSM",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "sm-sj2w-4pin"
     },
     "LPSM-160": {
       "type": "LPSM",
       "bands": [
         "B160"
-      ]
+      ],
+      "relay_driver": "sm-sj2w-4pin"
     },
     "LPSM-80": {
       "type": "LPSM",
       "bands": [
         "B80"
-      ]
+      ],
+      "relay_driver": "sm-sj2w-4pin"
     },
     "LPSM-40": {
       "type": "LPSM",
       "bands": [
         "B40"
-      ]
+      ],
+      "relay_driver": "sm-sj2w-4pin"
     },
     "LPSM-20": {
       "type": "LPSM",
       "bands": [
         "B20"
-      ]
+      ],
+      "relay_driver": "sm-sj2w-4pin"
     },
     "LPSM-15": {
       "type": "LPSM",
       "bands": [
         "B15"
-      ]
+      ],
+      "relay_driver": "sm-sj2w-4pin"
     },
     "LPSM-10": {
       "type": "LPSM",
       "bands": [
         "B10"
-      ]
+      ],
+      "relay_driver": "sm-sj2w-4pin"
     },
     "ATT-A": {
       "type": "ATT",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "ATT-2": {
       "type": "ATT",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "ATT-B": {
       "type": "ATT",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "ATT-B160": {
       "type": "ATT",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "ATT-B40": {
       "type": "ATT",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "ATT-3": {
       "type": "ATT",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "ATT-1": {
       "type": "ATT",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "ATT-12": {
       "type": "ATT",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "ATT-4": {
       "type": "ATT",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "ATT-5": {
       "type": "ATT",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "RS-RX-A2A3": {
       "type": "RS",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x2-1pin"
     },
     "AB-INB-E": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-INB-W": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A3-15": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A3-20": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A3-40": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A3-160": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A3-80": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A1-160": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A1-80": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A1-40": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A2-40": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A1-20": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A2-20": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A1-15": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A2-15": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A1-10": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A2-10": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "AB-A3-10": {
       "type": "RXTX2x1",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "2x1-s52ka-2pin"
     },
     "HP1x6-AMP-2": {
       "type": "1x6",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "1x6-6pin"
     },
     "HP1x6-AMP-3": {
       "type": "1x6",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "1x6-6pin"
     },
     "HP1x6-AMP-1": {
       "type": "1x6",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "1x6-6pin"
     },
     "HP1x6-AMP-4": {
       "type": "1x6",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "1x6-6pin"
     },
     "HP1x6-AMP-5": {
       "type": "1x6",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "1x6-6pin"
     },
     "LOAD-2KA": {
       "type": "LOAD",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "VNA-RE": {
       "type": "VNA",
@@ -1103,55 +1257,64 @@
         "B20",
         "B15",
         "B10"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "HP1x4-A1-10": {
       "type": "1x4",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "sm-qrocz-12m-4pin"
     },
     "A50-A2-10": {
       "type": "A50",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "a50-1pin"
     },
     "A50-A2-20": {
       "type": "A50",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "a50-1pin"
     },
     "A50-A2-15": {
       "type": "A50",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "a50-1pin"
     },
     "A50-A3-10": {
       "type": "A50",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "a50-1pin"
     },
     "A50-A3-15": {
       "type": "A50",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "a50-1pin"
     },
     "A50-A3-20": {
       "type": "A50",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "a50-1pin"
     },
     "A50-A3-40": {
       "type": "A50",
       "bands": [
         "*"
-      ]
+      ],
+      "relay_driver": "a50-1pin"
     },
     "3PLEXER-A2": {
       "type": "3PLEXER",
@@ -1159,7 +1322,8 @@
         "B20",
         "B15",
         "B10"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     },
     "4PLEXER-A3": {
       "type": "4PLEXER",
@@ -1168,7 +1332,8 @@
         "B20",
         "B15",
         "B10"
-      ]
+      ],
+      "relay_driver": "AUTO-HANDLE"
     }
   },
   "jobs": [
@@ -1212,7 +1377,7 @@
     },
     {
       "kind": "antenna",
-      "endpoint": "A1-20:1",
+      "endpoint": "A3-OB17-4:1",
       "band": "B20",
       "path": [
         "VNA-RE:A",
@@ -1237,16 +1402,20 @@
         "AMP-B:IN",
         "AMP-B:OUT",
         "HPSM-B:1",
-        "HPSM-B:A",
-        "HP6x1-ANT1-2:6",
-        "HP6x1-ANT1-2:A",
-        "HP2x8-ANT1:2",
-        "HP2x8-ANT1:D",
-        "AB-A1-20:TX",
-        "AB-A1-20:A",
-        "BPF-A1-HP20:1",
-        "BPF-A1-HP20:A",
-        "A1-20:1"
+        "HPSM-B:C",
+        "HP6x1-ANT3-2:6",
+        "HP6x1-ANT3-2:A",
+        "HP2x8-ANT3:2",
+        "HP2x8-ANT3:D",
+        "AB-A3-20:TX",
+        "AB-A3-20:A",
+        "BPF-A3-HP20:1",
+        "BPF-A3-HP20:A",
+        "A50-A3-20:1",
+        "A50-A3-20:A",
+        "4PLEXER-A3:B20",
+        "4PLEXER-A3:A",
+        "A3-OB17-4:1"
       ],
       "frequencies": [
         14001000,
@@ -1303,8 +1472,8 @@
     },
     {
       "kind": "antenna",
-      "endpoint": "A-INB-E:1",
-      "band": "B20",
+      "endpoint": "A3-OB17-4:1",
+      "band": "B15",
       "path": [
         "VNA-RE:A",
         "AB-B3-VNA:2",
@@ -1328,72 +1497,268 @@
         "AMP-B:IN",
         "AMP-B:OUT",
         "HPSM-B:1",
-        "HPSM-B:B",
-        "HP6x1-ANT2-2:6",
-        "HP6x1-ANT2-2:A",
-        "HP2x8-ANT2:2",
-        "HP2x8-ANT2:G",
-        "AB-INB-E:TX",
-        "AB-INB-E:A",
-        "A-INB-E:1"
+        "HPSM-B:C",
+        "HP6x1-ANT3-2:6",
+        "HP6x1-ANT3-2:A",
+        "HP2x8-ANT3:2",
+        "HP2x8-ANT3:E",
+        "AB-A3-15:TX",
+        "AB-A3-15:A",
+        "BPF-A3-HP15:1",
+        "BPF-A3-HP15:A",
+        "A50-A3-15:1",
+        "A50-A3-15:A",
+        "4PLEXER-A3:B15",
+        "4PLEXER-A3:A",
+        "A3-OB17-4:1"
       ],
       "frequencies": [
-        14001000,
-        14008102,
-        14015204,
-        14022306,
-        14029408,
-        14036510,
-        14043612,
-        14050714,
-        14057816,
-        14064918,
-        14072020,
-        14079122,
-        14086224,
-        14093326,
-        14100428,
-        14107530,
-        14114632,
-        14121734,
-        14128836,
-        14135938,
-        14143040,
-        14150142,
-        14157244,
-        14164346,
-        14171448,
-        14178551,
-        14185653,
-        14192755,
-        14199857,
-        14206959,
-        14214061,
-        14221163,
-        14228265,
-        14235367,
-        14242469,
-        14249571,
-        14256673,
-        14263775,
-        14270877,
-        14277979,
-        14285081,
-        14292183,
-        14299285,
-        14306387,
-        14313489,
-        14320591,
-        14327693,
-        14334795,
-        14341897,
-        14349000
+        21001000,
+        21010142,
+        21019285,
+        21028428,
+        21037571,
+        21046714,
+        21055857,
+        21065000,
+        21074142,
+        21083285,
+        21092428,
+        21101571,
+        21110714,
+        21119857,
+        21129000,
+        21138142,
+        21147285,
+        21156428,
+        21165571,
+        21174714,
+        21183857,
+        21193000,
+        21202142,
+        21211285,
+        21220428,
+        21229571,
+        21238714,
+        21247857,
+        21257000,
+        21266142,
+        21275285,
+        21284428,
+        21293571,
+        21302714,
+        21311857,
+        21321000,
+        21330142,
+        21339285,
+        21348428,
+        21357571,
+        21366714,
+        21375857,
+        21385000,
+        21394142,
+        21403285,
+        21412428,
+        21421571,
+        21430714,
+        21439857,
+        21449000
       ]
     },
     {
       "kind": "antenna",
-      "endpoint": "A-INB-W:1",
-      "band": "B20",
+      "endpoint": "A3-OB17-4:1",
+      "band": "B10",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:C",
+        "AB-AMP-B:2",
+        "AB-AMP-B:A",
+        "ATT-B:1",
+        "ATT-B:A",
+        "AMP-B:IN",
+        "AMP-B:OUT",
+        "HPSM-B:1",
+        "HPSM-B:C",
+        "HP6x1-ANT3-2:6",
+        "HP6x1-ANT3-2:A",
+        "HP2x8-ANT3:2",
+        "HP2x8-ANT3:F",
+        "AB-A3-10:TX",
+        "AB-A3-10:A",
+        "BPF-A3-HP10:1",
+        "BPF-A3-HP10:A",
+        "A50-A3-10:1",
+        "A50-A3-10:A",
+        "4PLEXER-A3:B10",
+        "4PLEXER-A3:A",
+        "A3-OB17-4:1"
+      ],
+      "frequencies": [
+        28001000,
+        28035653,
+        28070306,
+        28104959,
+        28139612,
+        28174265,
+        28208918,
+        28243571,
+        28278224,
+        28312877,
+        28347530,
+        28382183,
+        28416836,
+        28451489,
+        28486142,
+        28520795,
+        28555448,
+        28590102,
+        28624755,
+        28659408,
+        28694061,
+        28728714,
+        28763367,
+        28798020,
+        28832673,
+        28867326,
+        28901979,
+        28936632,
+        28971285,
+        29005938,
+        29040591,
+        29075244,
+        29109897,
+        29144551,
+        29179204,
+        29213857,
+        29248510,
+        29283163,
+        29317816,
+        29352469,
+        29387122,
+        29421775,
+        29456428,
+        29491081,
+        29525734,
+        29560387,
+        29595040,
+        29629693,
+        29664346,
+        29699000
+      ]
+    },
+    {
+      "kind": "antenna",
+      "endpoint": "A3-OB17-4:1",
+      "band": "B40",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:C",
+        "AB-AMP-B:2",
+        "AB-AMP-B:A",
+        "ATT-B:1",
+        "ATT-B:A",
+        "AMP-B:IN",
+        "AMP-B:OUT",
+        "HPSM-B:1",
+        "HPSM-B:C",
+        "HP6x1-ANT3-2:6",
+        "HP6x1-ANT3-2:A",
+        "HP2x8-ANT3:2",
+        "HP2x8-ANT3:C",
+        "AB-A3-40:TX",
+        "AB-A3-40:A",
+        "BPF-A3-HP40:1",
+        "BPF-A3-HP40:A",
+        "A50-A3-40:1",
+        "A50-A3-40:A",
+        "4PLEXER-A3:B40",
+        "4PLEXER-A3:A",
+        "A3-OB17-4:1"
+      ],
+      "frequencies": [
+        7001000,
+        7005040,
+        7009081,
+        7013122,
+        7017163,
+        7021204,
+        7025244,
+        7029285,
+        7033326,
+        7037367,
+        7041408,
+        7045448,
+        7049489,
+        7053530,
+        7057571,
+        7061612,
+        7065653,
+        7069693,
+        7073734,
+        7077775,
+        7081816,
+        7085857,
+        7089897,
+        7093938,
+        7097979,
+        7102020,
+        7106061,
+        7110102,
+        7114142,
+        7118183,
+        7122224,
+        7126265,
+        7130306,
+        7134346,
+        7138387,
+        7142428,
+        7146469,
+        7150510,
+        7154551,
+        7158591,
+        7162632,
+        7166673,
+        7170714,
+        7174755,
+        7178795,
+        7182836,
+        7186877,
+        7190918,
+        7194959,
+        7199000
+      ]
+    },
+    {
+      "kind": "antenna",
+      "endpoint": "A2-40:1",
+      "band": "B40",
       "path": [
         "VNA-RE:A",
         "AB-B3-VNA:2",
@@ -1421,62 +1786,64 @@
         "HP6x1-ANT2-2:6",
         "HP6x1-ANT2-2:A",
         "HP2x8-ANT2:2",
-        "HP2x8-ANT2:F",
-        "AB-INB-W:TX",
-        "AB-INB-W:A",
-        "A-INB-W:1"
+        "HP2x8-ANT2:A",
+        "AB-A2-40:TX",
+        "AB-A2-40:A",
+        "BPF-A2-HP40:1",
+        "BPF-A2-HP40:A",
+        "A2-40:1"
       ],
       "frequencies": [
-        14001000,
-        14008102,
-        14015204,
-        14022306,
-        14029408,
-        14036510,
-        14043612,
-        14050714,
-        14057816,
-        14064918,
-        14072020,
-        14079122,
-        14086224,
-        14093326,
-        14100428,
-        14107530,
-        14114632,
-        14121734,
-        14128836,
-        14135938,
-        14143040,
-        14150142,
-        14157244,
-        14164346,
-        14171448,
-        14178551,
-        14185653,
-        14192755,
-        14199857,
-        14206959,
-        14214061,
-        14221163,
-        14228265,
-        14235367,
-        14242469,
-        14249571,
-        14256673,
-        14263775,
-        14270877,
-        14277979,
-        14285081,
-        14292183,
-        14299285,
-        14306387,
-        14313489,
-        14320591,
-        14327693,
-        14334795,
-        14341897,
-        14349000
+        7001000,
+        7005040,
+        7009081,
+        7013122,
+        7017163,
+        7021204,
+        7025244,
+        7029285,
+        7033326,
+        7037367,
+        7041408,
+        7045448,
+        7049489,
+        7053530,
+        7057571,
+        7061612,
+        7065653,
+        7069693,
+        7073734,
+        7077775,
+        7081816,
+        7085857,
+        7089897,
+        7093938,
+        7097979,
+        7102020,
+        7106061,
+        7110102,
+        7114142,
+        7118183,
+        7122224,
+        7126265,
+        7130306,
+        7134346,
+        7138387,
+        7142428,
+        7146469,
+        7150510,
+        7154551,
+        7158591,
+        7162632,
+        7166673,
+        7170714,
+        7174755,
+        7178795,
+        7182836,
+        7186877,
+        7190918,
+        7194959,
+        7199000
       ]
     },
     {
@@ -1947,9 +2314,91 @@
       ]
     },
     {
+      "kind": "checkpoint",
+      "endpoint": "AB-AMP-B:2",
+      "band": "B20",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:C",
+        "AB-AMP-B:2"
+      ],
+      "frequencies": [
+        14100000
+      ]
+    },
+    {
+      "kind": "checkpoint",
+      "endpoint": "AB-AMP-B:1",
+      "band": "B20",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:A",
+        "HP2x8-TX-A:2",
+        "HP2x8-TX-A:D",
+        "AB-AMP-B:1"
+      ],
+      "frequencies": [
+        14100000
+      ]
+    },
+    {
+      "kind": "checkpoint",
+      "endpoint": "AB-AMP-3:1",
+      "band": "B20",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:A",
+        "HP2x8-TX-A:2",
+        "HP2x8-TX-A:E",
+        "AB-AMP-3:1"
+      ],
+      "frequencies": [
+        14100000
+      ]
+    },
+    {
       "kind": "antenna",
-      "endpoint": "A3-OB17-4:1",
-      "band": "B10",
+      "endpoint": "A1-15:1",
+      "band": "B15",
       "path": [
         "VNA-RE:A",
         "AB-B3-VNA:2",
@@ -1975,566 +2424,10 @@
         "AMP-3:IN",
         "AMP-3:OUT",
         "HP1x6-AMP-3:1",
-        "HP1x6-AMP-3:E",
-        "HP6x1-ANT3-1:5",
-        "HP6x1-ANT3-1:A",
-        "HP2x8-ANT3:1",
-        "HP2x8-ANT3:F",
-        "AB-A3-10:TX",
-        "AB-A3-10:A",
-        "BPF-A3-HP10:1",
-        "BPF-A3-HP10:A",
-        "A50-A3-10:1",
-        "A50-A3-10:A",
-        "4PLEXER-A3:B10",
-        "4PLEXER-A3:A",
-        "A3-OB17-4:1"
-      ],
-      "frequencies": [
-        28001000,
-        28035653,
-        28070306,
-        28104959,
-        28139612,
-        28174265,
-        28208918,
-        28243571,
-        28278224,
-        28312877,
-        28347530,
-        28382183,
-        28416836,
-        28451489,
-        28486142,
-        28520795,
-        28555448,
-        28590102,
-        28624755,
-        28659408,
-        28694061,
-        28728714,
-        28763367,
-        28798020,
-        28832673,
-        28867326,
-        28901979,
-        28936632,
-        28971285,
-        29005938,
-        29040591,
-        29075244,
-        29109897,
-        29144551,
-        29179204,
-        29213857,
-        29248510,
-        29283163,
-        29317816,
-        29352469,
-        29387122,
-        29421775,
-        29456428,
-        29491081,
-        29525734,
-        29560387,
-        29595040,
-        29629693,
-        29664346,
-        29699000
-      ]
-    },
-    {
-      "kind": "antenna",
-      "endpoint": "A-INB-E:1",
-      "band": "B10",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:H",
-        "AB-AMP-5:1",
-        "AB-AMP-5:A",
-        "ATT-5:1",
-        "ATT-5:A",
-        "AMP-5:IN",
-        "AMP-5:OUT",
-        "HP1x6-AMP-5:1",
-        "HP1x6-AMP-5:C",
-        "HP6x1-ANT2-1:6",
-        "HP6x1-ANT2-1:A",
-        "HP2x8-ANT2:1",
-        "HP2x8-ANT2:G",
-        "AB-INB-E:TX",
-        "AB-INB-E:A",
-        "A-INB-E:1"
-      ],
-      "frequencies": [
-        28001000,
-        28035653,
-        28070306,
-        28104959,
-        28139612,
-        28174265,
-        28208918,
-        28243571,
-        28278224,
-        28312877,
-        28347530,
-        28382183,
-        28416836,
-        28451489,
-        28486142,
-        28520795,
-        28555448,
-        28590102,
-        28624755,
-        28659408,
-        28694061,
-        28728714,
-        28763367,
-        28798020,
-        28832673,
-        28867326,
-        28901979,
-        28936632,
-        28971285,
-        29005938,
-        29040591,
-        29075244,
-        29109897,
-        29144551,
-        29179204,
-        29213857,
-        29248510,
-        29283163,
-        29317816,
-        29352469,
-        29387122,
-        29421775,
-        29456428,
-        29491081,
-        29525734,
-        29560387,
-        29595040,
-        29629693,
-        29664346,
-        29699000
-      ]
-    },
-    {
-      "kind": "antenna",
-      "endpoint": "A-INB-W:1",
-      "band": "B10",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:H",
-        "AB-AMP-5:1",
-        "AB-AMP-5:A",
-        "ATT-5:1",
-        "ATT-5:A",
-        "AMP-5:IN",
-        "AMP-5:OUT",
-        "HP1x6-AMP-5:1",
-        "HP1x6-AMP-5:C",
-        "HP6x1-ANT2-1:6",
-        "HP6x1-ANT2-1:A",
-        "HP2x8-ANT2:1",
-        "HP2x8-ANT2:F",
-        "AB-INB-W:TX",
-        "AB-INB-W:A",
-        "A-INB-W:1"
-      ],
-      "frequencies": [
-        28001000,
-        28035653,
-        28070306,
-        28104959,
-        28139612,
-        28174265,
-        28208918,
-        28243571,
-        28278224,
-        28312877,
-        28347530,
-        28382183,
-        28416836,
-        28451489,
-        28486142,
-        28520795,
-        28555448,
-        28590102,
-        28624755,
-        28659408,
-        28694061,
-        28728714,
-        28763367,
-        28798020,
-        28832673,
-        28867326,
-        28901979,
-        28936632,
-        28971285,
-        29005938,
-        29040591,
-        29075244,
-        29109897,
-        29144551,
-        29179204,
-        29213857,
-        29248510,
-        29283163,
-        29317816,
-        29352469,
-        29387122,
-        29421775,
-        29456428,
-        29491081,
-        29525734,
-        29560387,
-        29595040,
-        29629693,
-        29664346,
-        29699000
-      ]
-    },
-    {
-      "kind": "antenna",
-      "endpoint": "A-INB-W:1",
-      "band": "B15",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:H",
-        "AB-AMP-5:1",
-        "AB-AMP-5:A",
-        "ATT-5:1",
-        "ATT-5:A",
-        "AMP-5:IN",
-        "AMP-5:OUT",
-        "HP1x6-AMP-5:1",
-        "HP1x6-AMP-5:C",
-        "HP6x1-ANT2-1:6",
-        "HP6x1-ANT2-1:A",
-        "HP2x8-ANT2:1",
-        "HP2x8-ANT2:F",
-        "AB-INB-W:TX",
-        "AB-INB-W:A",
-        "A-INB-W:1"
-      ],
-      "frequencies": [
-        21001000,
-        21010142,
-        21019285,
-        21028428,
-        21037571,
-        21046714,
-        21055857,
-        21065000,
-        21074142,
-        21083285,
-        21092428,
-        21101571,
-        21110714,
-        21119857,
-        21129000,
-        21138142,
-        21147285,
-        21156428,
-        21165571,
-        21174714,
-        21183857,
-        21193000,
-        21202142,
-        21211285,
-        21220428,
-        21229571,
-        21238714,
-        21247857,
-        21257000,
-        21266142,
-        21275285,
-        21284428,
-        21293571,
-        21302714,
-        21311857,
-        21321000,
-        21330142,
-        21339285,
-        21348428,
-        21357571,
-        21366714,
-        21375857,
-        21385000,
-        21394142,
-        21403285,
-        21412428,
-        21421571,
-        21430714,
-        21439857,
-        21449000
-      ]
-    },
-    {
-      "kind": "antenna",
-      "endpoint": "A-INB-E:1",
-      "band": "B15",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:H",
-        "AB-AMP-5:1",
-        "AB-AMP-5:A",
-        "ATT-5:1",
-        "ATT-5:A",
-        "AMP-5:IN",
-        "AMP-5:OUT",
-        "HP1x6-AMP-5:1",
-        "HP1x6-AMP-5:C",
-        "HP6x1-ANT2-1:6",
-        "HP6x1-ANT2-1:A",
-        "HP2x8-ANT2:1",
-        "HP2x8-ANT2:G",
-        "AB-INB-E:TX",
-        "AB-INB-E:A",
-        "A-INB-E:1"
-      ],
-      "frequencies": [
-        21001000,
-        21010142,
-        21019285,
-        21028428,
-        21037571,
-        21046714,
-        21055857,
-        21065000,
-        21074142,
-        21083285,
-        21092428,
-        21101571,
-        21110714,
-        21119857,
-        21129000,
-        21138142,
-        21147285,
-        21156428,
-        21165571,
-        21174714,
-        21183857,
-        21193000,
-        21202142,
-        21211285,
-        21220428,
-        21229571,
-        21238714,
-        21247857,
-        21257000,
-        21266142,
-        21275285,
-        21284428,
-        21293571,
-        21302714,
-        21311857,
-        21321000,
-        21330142,
-        21339285,
-        21348428,
-        21357571,
-        21366714,
-        21375857,
-        21385000,
-        21394142,
-        21403285,
-        21412428,
-        21421571,
-        21430714,
-        21439857,
-        21449000
-      ]
-    },
-    {
-      "kind": "antenna",
-      "endpoint": "A2-OB11-3:1",
-      "band": "B15",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:H",
-        "AB-AMP-5:1",
-        "AB-AMP-5:A",
-        "ATT-5:1",
-        "ATT-5:A",
-        "AMP-5:IN",
-        "AMP-5:OUT",
-        "HP1x6-AMP-5:1",
-        "HP1x6-AMP-5:C",
-        "HP6x1-ANT2-1:6",
-        "HP6x1-ANT2-1:A",
-        "HP2x8-ANT2:1",
-        "HP2x8-ANT2:C",
-        "AB-A2-15:TX",
-        "AB-A2-15:A",
-        "BPF-A2-HP15:1",
-        "BPF-A2-HP15:A",
-        "A50-A2-15:1",
-        "A50-A2-15:A",
-        "3PLEXER-A2:B15",
-        "3PLEXER-A2:A",
-        "A2-OB11-3:1"
-      ],
-      "frequencies": [
-        21001000,
-        21010142,
-        21019285,
-        21028428,
-        21037571,
-        21046714,
-        21055857,
-        21065000,
-        21074142,
-        21083285,
-        21092428,
-        21101571,
-        21110714,
-        21119857,
-        21129000,
-        21138142,
-        21147285,
-        21156428,
-        21165571,
-        21174714,
-        21183857,
-        21193000,
-        21202142,
-        21211285,
-        21220428,
-        21229571,
-        21238714,
-        21247857,
-        21257000,
-        21266142,
-        21275285,
-        21284428,
-        21293571,
-        21302714,
-        21311857,
-        21321000,
-        21330142,
-        21339285,
-        21348428,
-        21357571,
-        21366714,
-        21375857,
-        21385000,
-        21394142,
-        21403285,
-        21412428,
-        21421571,
-        21430714,
-        21439857,
-        21449000
-      ]
-    },
-    {
-      "kind": "antenna",
-      "endpoint": "A1-15:1",
-      "band": "B15",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:C",
-        "AB-AMP-B:2",
-        "AB-AMP-B:A",
-        "ATT-B:1",
-        "ATT-B:A",
-        "AMP-B:IN",
-        "AMP-B:OUT",
-        "HPSM-B:1",
-        "HPSM-B:A",
-        "HP6x1-ANT1-2:6",
-        "HP6x1-ANT1-2:A",
-        "HP2x8-ANT1:2",
+        "HP1x6-AMP-3:A",
+        "HP6x1-ANT1-1:5",
+        "HP6x1-ANT1-1:A",
+        "HP2x8-ANT1:1",
         "HP2x8-ANT1:E",
         "AB-A1-15:TX",
         "AB-A1-15:A",
@@ -2596,290 +2489,9 @@
       ]
     },
     {
-      "kind": "antenna",
-      "endpoint": "A3-OB17-4:1",
-      "band": "B15",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:C",
-        "AB-AMP-B:2",
-        "AB-AMP-B:A",
-        "ATT-B:1",
-        "ATT-B:A",
-        "AMP-B:IN",
-        "AMP-B:OUT",
-        "HPSM-B:1",
-        "HPSM-B:C",
-        "HP6x1-ANT3-2:6",
-        "HP6x1-ANT3-2:A",
-        "HP2x8-ANT3:2",
-        "HP2x8-ANT3:E",
-        "AB-A3-15:TX",
-        "AB-A3-15:A",
-        "BPF-A3-HP15:1",
-        "BPF-A3-HP15:A",
-        "A50-A3-15:1",
-        "A50-A3-15:A",
-        "4PLEXER-A3:B15",
-        "4PLEXER-A3:A",
-        "A3-OB17-4:1"
-      ],
-      "frequencies": [
-        21001000,
-        21010142,
-        21019285,
-        21028428,
-        21037571,
-        21046714,
-        21055857,
-        21065000,
-        21074142,
-        21083285,
-        21092428,
-        21101571,
-        21110714,
-        21119857,
-        21129000,
-        21138142,
-        21147285,
-        21156428,
-        21165571,
-        21174714,
-        21183857,
-        21193000,
-        21202142,
-        21211285,
-        21220428,
-        21229571,
-        21238714,
-        21247857,
-        21257000,
-        21266142,
-        21275285,
-        21284428,
-        21293571,
-        21302714,
-        21311857,
-        21321000,
-        21330142,
-        21339285,
-        21348428,
-        21357571,
-        21366714,
-        21375857,
-        21385000,
-        21394142,
-        21403285,
-        21412428,
-        21421571,
-        21430714,
-        21439857,
-        21449000
-      ]
-    },
-    {
-      "kind": "antenna",
-      "endpoint": "A3-OB17-4:1",
-      "band": "B40",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:C",
-        "AB-AMP-B:2",
-        "AB-AMP-B:A",
-        "ATT-B:1",
-        "ATT-B:A",
-        "AMP-B:IN",
-        "AMP-B:OUT",
-        "HPSM-B:1",
-        "HPSM-B:C",
-        "HP6x1-ANT3-2:6",
-        "HP6x1-ANT3-2:A",
-        "HP2x8-ANT3:2",
-        "HP2x8-ANT3:C",
-        "AB-A3-40:TX",
-        "AB-A3-40:A",
-        "BPF-A3-HP40:1",
-        "BPF-A3-HP40:A",
-        "A50-A3-40:1",
-        "A50-A3-40:A",
-        "4PLEXER-A3:B40",
-        "4PLEXER-A3:A",
-        "A3-OB17-4:1"
-      ],
-      "frequencies": [
-        7001000,
-        7005040,
-        7009081,
-        7013122,
-        7017163,
-        7021204,
-        7025244,
-        7029285,
-        7033326,
-        7037367,
-        7041408,
-        7045448,
-        7049489,
-        7053530,
-        7057571,
-        7061612,
-        7065653,
-        7069693,
-        7073734,
-        7077775,
-        7081816,
-        7085857,
-        7089897,
-        7093938,
-        7097979,
-        7102020,
-        7106061,
-        7110102,
-        7114142,
-        7118183,
-        7122224,
-        7126265,
-        7130306,
-        7134346,
-        7138387,
-        7142428,
-        7146469,
-        7150510,
-        7154551,
-        7158591,
-        7162632,
-        7166673,
-        7170714,
-        7174755,
-        7178795,
-        7182836,
-        7186877,
-        7190918,
-        7194959,
-        7199000
-      ]
-    },
-    {
-      "kind": "antenna",
-      "endpoint": "A2-40:1",
-      "band": "B40",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:C",
-        "AB-AMP-B:2",
-        "AB-AMP-B:A",
-        "ATT-B:1",
-        "ATT-B:A",
-        "AMP-B:IN",
-        "AMP-B:OUT",
-        "HPSM-B:1",
-        "HPSM-B:B",
-        "HP6x1-ANT2-2:6",
-        "HP6x1-ANT2-2:A",
-        "HP2x8-ANT2:2",
-        "HP2x8-ANT2:A",
-        "AB-A2-40:TX",
-        "AB-A2-40:A",
-        "BPF-A2-HP40:1",
-        "BPF-A2-HP40:A",
-        "A2-40:1"
-      ],
-      "frequencies": [
-        7001000,
-        7005040,
-        7009081,
-        7013122,
-        7017163,
-        7021204,
-        7025244,
-        7029285,
-        7033326,
-        7037367,
-        7041408,
-        7045448,
-        7049489,
-        7053530,
-        7057571,
-        7061612,
-        7065653,
-        7069693,
-        7073734,
-        7077775,
-        7081816,
-        7085857,
-        7089897,
-        7093938,
-        7097979,
-        7102020,
-        7106061,
-        7110102,
-        7114142,
-        7118183,
-        7122224,
-        7126265,
-        7130306,
-        7134346,
-        7138387,
-        7142428,
-        7146469,
-        7150510,
-        7154551,
-        7158591,
-        7162632,
-        7166673,
-        7170714,
-        7174755,
-        7178795,
-        7182836,
-        7186877,
-        7190918,
-        7194959,
-        7199000
-      ]
-    },
-    {
-      "kind": "antenna",
-      "endpoint": "A1-40:1",
-      "band": "B40",
+      "kind": "checkpoint",
+      "endpoint": "AB-AMP-1:1",
+      "band": "B20",
       "path": [
         "VNA-RE:A",
         "AB-B3-VNA:2",
@@ -2897,78 +2509,17 @@
         "LPSM-B:1",
         "LPSM-B:A",
         "HP2x8-TX-A:2",
-        "HP2x8-TX-A:B",
-        "AB-AMP-B40:1",
-        "AB-AMP-B40:A",
-        "ATT-B40:1",
-        "ATT-B40:A",
-        "AMP-B40:IN",
-        "AMP-B40:OUT",
-        "AB-8A-40:1",
-        "AB-8A-40:A",
-        "AB-A1-40:TX",
-        "AB-A1-40:A",
-        "BPF-A1-HP40:1",
-        "BPF-A1-HP40:A",
-        "A1-40:1"
+        "HP2x8-TX-A:F",
+        "AB-AMP-1:1"
       ],
       "frequencies": [
-        7001000,
-        7005040,
-        7009081,
-        7013122,
-        7017163,
-        7021204,
-        7025244,
-        7029285,
-        7033326,
-        7037367,
-        7041408,
-        7045448,
-        7049489,
-        7053530,
-        7057571,
-        7061612,
-        7065653,
-        7069693,
-        7073734,
-        7077775,
-        7081816,
-        7085857,
-        7089897,
-        7093938,
-        7097979,
-        7102020,
-        7106061,
-        7110102,
-        7114142,
-        7118183,
-        7122224,
-        7126265,
-        7130306,
-        7134346,
-        7138387,
-        7142428,
-        7146469,
-        7150510,
-        7154551,
-        7158591,
-        7162632,
-        7166673,
-        7170714,
-        7174755,
-        7178795,
-        7182836,
-        7186877,
-        7190918,
-        7194959,
-        7199000
+        14100000
       ]
     },
     {
-      "kind": "antenna",
-      "endpoint": "A1-160:1",
-      "band": "B160",
+      "kind": "checkpoint",
+      "endpoint": "AB-C12-2:1",
+      "band": "B20",
       "path": [
         "VNA-RE:A",
         "AB-B3-VNA:2",
@@ -2986,72 +2537,352 @@
         "LPSM-B:1",
         "LPSM-B:A",
         "HP2x8-TX-A:2",
-        "HP2x8-TX-A:A",
-        "AB-AMP-B160:1",
-        "AB-AMP-B160:A",
-        "ATT-B160:1",
-        "ATT-B160:A",
-        "AMP-B160:IN",
-        "AMP-B160:OUT",
-        "AB-8A-160:1",
-        "AB-8A-160:A",
-        "AB-A1-160:TX",
-        "AB-A1-160:A",
-        "BPF-A1-HP160:1",
-        "BPF-A1-HP160:A",
-        "A1-160:1"
+        "HP2x8-TX-A:F",
+        "AB-AMP-1:1",
+        "AB-AMP-1:A",
+        "ATT-1:1",
+        "ATT-1:A",
+        "AMP-1:IN",
+        "AMP-1:OUT",
+        "AB-C12-2:1"
       ],
       "frequencies": [
-        1801000,
-        1805040,
-        1809081,
-        1813122,
-        1817163,
-        1821204,
-        1825244,
-        1829285,
-        1833326,
-        1837367,
-        1841408,
-        1845448,
-        1849489,
-        1853530,
-        1857571,
-        1861612,
-        1865653,
-        1869693,
-        1873734,
-        1877775,
-        1881816,
-        1885857,
-        1889897,
-        1893938,
-        1897979,
-        1902020,
-        1906061,
-        1910102,
-        1914142,
-        1918183,
-        1922224,
-        1926265,
-        1930306,
-        1934346,
-        1938387,
-        1942428,
-        1946469,
-        1950510,
-        1954551,
-        1958591,
-        1962632,
-        1966673,
-        1970714,
-        1974755,
-        1978795,
-        1982836,
-        1986877,
-        1990918,
-        1994959,
-        1999000
+        14100000
+      ]
+    },
+    {
+      "kind": "checkpoint",
+      "endpoint": "AB-AMP-2:1",
+      "band": "B20",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:A",
+        "HP2x8-TX-A:2",
+        "HP2x8-TX-A:C",
+        "AB-AMP-2:1"
+      ],
+      "frequencies": [
+        14100000
+      ]
+    },
+    {
+      "kind": "checkpoint",
+      "endpoint": "AB-C12-2:2",
+      "band": "B20",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:A",
+        "HP2x8-TX-A:2",
+        "HP2x8-TX-A:C",
+        "AB-AMP-2:1",
+        "AB-AMP-2:A",
+        "AB-C12-1:1",
+        "AB-C12-1:A",
+        "ATT-12:1",
+        "ATT-12:A",
+        "AMP-12:IN",
+        "AMP-12:OUT",
+        "AB-C12-2:2"
+      ],
+      "frequencies": [
+        14100000
+      ]
+    },
+    {
+      "kind": "antenna",
+      "endpoint": "A1-20:1",
+      "band": "B20",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:A",
+        "HP2x8-TX-A:2",
+        "HP2x8-TX-A:C",
+        "AB-AMP-2:1",
+        "AB-AMP-2:A",
+        "AB-C12-1:1",
+        "AB-C12-1:A",
+        "ATT-12:1",
+        "ATT-12:A",
+        "AMP-12:IN",
+        "AMP-12:OUT",
+        "AB-C12-2:2",
+        "AB-C12-2:A",
+        "HP1x6-AMP-1:1",
+        "HP1x6-AMP-1:A",
+        "HP6x1-ANT1-1:2",
+        "HP6x1-ANT1-1:A",
+        "HP2x8-ANT1:1",
+        "HP2x8-ANT1:D",
+        "AB-A1-20:TX",
+        "AB-A1-20:A",
+        "BPF-A1-HP20:1",
+        "BPF-A1-HP20:A",
+        "A1-20:1"
+      ],
+      "frequencies": [
+        14001000,
+        14008102,
+        14015204,
+        14022306,
+        14029408,
+        14036510,
+        14043612,
+        14050714,
+        14057816,
+        14064918,
+        14072020,
+        14079122,
+        14086224,
+        14093326,
+        14100428,
+        14107530,
+        14114632,
+        14121734,
+        14128836,
+        14135938,
+        14143040,
+        14150142,
+        14157244,
+        14164346,
+        14171448,
+        14178551,
+        14185653,
+        14192755,
+        14199857,
+        14206959,
+        14214061,
+        14221163,
+        14228265,
+        14235367,
+        14242469,
+        14249571,
+        14256673,
+        14263775,
+        14270877,
+        14277979,
+        14285081,
+        14292183,
+        14299285,
+        14306387,
+        14313489,
+        14320591,
+        14327693,
+        14334795,
+        14341897,
+        14349000
+      ]
+    },
+    {
+      "kind": "antenna",
+      "endpoint": "A1-80:1",
+      "band": "B80",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:A",
+        "HP2x8-TX-A:2",
+        "HP2x8-TX-A:C",
+        "AB-AMP-2:1",
+        "AB-AMP-2:A",
+        "AB-C12-1:1",
+        "AB-C12-1:B",
+        "ATT-2:1",
+        "ATT-2:A",
+        "AMP-2:IN",
+        "AMP-2:OUT",
+        "HP1x6-AMP-2:1",
+        "HP1x6-AMP-2:A",
+        "HP6x1-ANT1-1:4",
+        "HP6x1-ANT1-1:A",
+        "HP2x8-ANT1:1",
+        "HP2x8-ANT1:B",
+        "AB-A1-80:TX",
+        "AB-A1-80:A",
+        "BPF-A1-HP80:1",
+        "BPF-A1-HP80:A",
+        "A1-80:1"
+      ],
+      "frequencies": [
+        3501000,
+        3507081,
+        3513163,
+        3519244,
+        3525326,
+        3531408,
+        3537489,
+        3543571,
+        3549653,
+        3555734,
+        3561816,
+        3567897,
+        3573979,
+        3665204,
+        3671285,
+        3677367,
+        3683448,
+        3689530,
+        3695612,
+        3701693,
+        3707775,
+        3713857,
+        3719938,
+        3726020,
+        3732102,
+        3738183,
+        3744265,
+        3750346,
+        3756428,
+        3762510,
+        3768591,
+        3774673,
+        3780755,
+        3786836,
+        3792918,
+        3799000
+      ]
+    },
+    {
+      "kind": "antenna",
+      "endpoint": "A3-80:1",
+      "band": "B80",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:A",
+        "HP2x8-TX-A:2",
+        "HP2x8-TX-A:G",
+        "AB-AMP-4:1",
+        "AB-AMP-4:A",
+        "ATT-4:1",
+        "ATT-4:A",
+        "AMP-4:IN",
+        "AMP-4:OUT",
+        "HP1x6-AMP-4:1",
+        "HP1x6-AMP-4:E",
+        "HP6x1-ANT3-1:3",
+        "HP6x1-ANT3-1:A",
+        "HP2x8-ANT3:1",
+        "HP2x8-ANT3:B",
+        "AB-A3-80:TX",
+        "AB-A3-80:A",
+        "BPF-A3-HP80:1",
+        "BPF-A3-HP80:A",
+        "A3-80:1"
+      ],
+      "frequencies": [
+        3501000,
+        3507081,
+        3513163,
+        3519244,
+        3525326,
+        3531408,
+        3537489,
+        3543571,
+        3549653,
+        3555734,
+        3561816,
+        3567897,
+        3573979,
+        3580061,
+        3586142,
+        3592224,
+        3598306,
+        3604387,
+        3610469,
+        3616551,
+        3622632,
+        3628714,
+        3634795,
+        3640877,
+        3646959,
+        3653040,
+        3659122,
+        3665204,
+        3671285,
+        3677367,
+        3683448,
+        3689530,
+        3695612,
+        3701693,
+        3707775,
+        3713857,
+        3719938,
+        3726020,
+        3732102,
+        3738183,
+        3744265,
+        3750346,
+        3756428,
+        3762510,
+        3768591,
+        3774673,
+        3780755,
+        3786836,
+        3792918,
+        3799000
       ]
     },
     {
@@ -3148,184 +2979,8 @@
       ]
     },
     {
-      "kind": "antenna",
-      "endpoint": "A3-80:1",
-      "band": "B80",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:C",
-        "AB-AMP-2:1",
-        "AB-AMP-2:A",
-        "AB-C12-1:1",
-        "AB-C12-1:B",
-        "ATT-2:1",
-        "ATT-2:A",
-        "AMP-2:IN",
-        "AMP-2:OUT",
-        "HP1x6-AMP-2:1",
-        "HP1x6-AMP-2:E",
-        "HP6x1-ANT3-1:4",
-        "HP6x1-ANT3-1:A",
-        "HP2x8-ANT3:1",
-        "HP2x8-ANT3:B",
-        "AB-A3-80:TX",
-        "AB-A3-80:A",
-        "BPF-A3-HP80:1",
-        "BPF-A3-HP80:A",
-        "A3-80:1"
-      ],
-      "frequencies": [
-        3501000,
-        3507081,
-        3513163,
-        3519244,
-        3525326,
-        3531408,
-        3537489,
-        3543571,
-        3549653,
-        3555734,
-        3561816,
-        3567897,
-        3573979,
-        3580061,
-        3586142,
-        3592224,
-        3598306,
-        3604387,
-        3610469,
-        3616551,
-        3622632,
-        3628714,
-        3634795,
-        3640877,
-        3646959,
-        3653040,
-        3659122,
-        3665204,
-        3671285,
-        3677367,
-        3683448,
-        3689530,
-        3695612,
-        3701693,
-        3707775,
-        3713857,
-        3719938,
-        3726020,
-        3732102,
-        3738183,
-        3744265,
-        3750346,
-        3756428,
-        3762510,
-        3768591,
-        3774673,
-        3780755,
-        3786836,
-        3792918,
-        3799000
-      ]
-    },
-    {
-      "kind": "antenna",
-      "endpoint": "A1-80:1",
-      "band": "B80",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:C",
-        "AB-AMP-2:1",
-        "AB-AMP-2:A",
-        "AB-C12-1:1",
-        "AB-C12-1:B",
-        "ATT-2:1",
-        "ATT-2:A",
-        "AMP-2:IN",
-        "AMP-2:OUT",
-        "HP1x6-AMP-2:1",
-        "HP1x6-AMP-2:A",
-        "HP6x1-ANT1-1:4",
-        "HP6x1-ANT1-1:A",
-        "HP2x8-ANT1:1",
-        "HP2x8-ANT1:B",
-        "AB-A1-80:TX",
-        "AB-A1-80:A",
-        "BPF-A1-HP80:1",
-        "BPF-A1-HP80:A",
-        "A1-80:1"
-      ],
-      "frequencies": [
-        3501000,
-        3507081,
-        3513163,
-        3519244,
-        3525326,
-        3531408,
-        3537489,
-        3543571,
-        3549653,
-        3555734,
-        3561816,
-        3567897,
-        3573979,
-        3665204,
-        3671285,
-        3677367,
-        3683448,
-        3689530,
-        3695612,
-        3701693,
-        3707775,
-        3713857,
-        3719938,
-        3726020,
-        3732102,
-        3738183,
-        3744265,
-        3750346,
-        3756428,
-        3762510,
-        3768591,
-        3774673,
-        3780755,
-        3786836,
-        3792918,
-        3799000
-      ]
-    },
-    {
       "kind": "checkpoint",
-      "endpoint": "AB-8A-40:2",
+      "endpoint": "AB-AMP-4:1",
       "band": "B20",
       "path": [
         "VNA-RE:A",
@@ -3344,96 +2999,8 @@
         "LPSM-B:1",
         "LPSM-B:A",
         "HP2x8-TX-A:2",
-        "HP2x8-TX-A:H",
-        "AB-AMP-5:1",
-        "AB-AMP-5:A",
-        "ATT-5:1",
-        "ATT-5:A",
-        "AMP-5:IN",
-        "AMP-5:OUT",
-        "HP1x6-AMP-5:1",
-        "HP1x6-AMP-5:A",
-        "HP6x1-ANT1-1:6",
-        "HP6x1-ANT1-1:A",
-        "HP2x8-ANT1:1",
-        "HP2x8-ANT1:C",
-        "AB-8A-40:2"
-      ],
-      "frequencies": [
-        14100000
-      ]
-    },
-    {
-      "kind": "checkpoint",
-      "endpoint": "AB-8A-160:2",
-      "band": "B20",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:H",
-        "AB-AMP-5:1",
-        "AB-AMP-5:A",
-        "ATT-5:1",
-        "ATT-5:A",
-        "AMP-5:IN",
-        "AMP-5:OUT",
-        "HP1x6-AMP-5:1",
-        "HP1x6-AMP-5:A",
-        "HP6x1-ANT1-1:6",
-        "HP6x1-ANT1-1:A",
-        "HP2x8-ANT1:1",
-        "HP2x8-ANT1:A",
-        "AB-8A-160:2"
-      ],
-      "frequencies": [
-        14100000
-      ]
-    },
-    {
-      "kind": "checkpoint",
-      "endpoint": "AB-AMP-5Y:1",
-      "band": "B20",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:H",
-        "AB-AMP-5:1",
-        "AB-AMP-5:A",
-        "ATT-5:1",
-        "ATT-5:A",
-        "AMP-5:IN",
-        "AMP-5:OUT",
-        "HP1x6-AMP-5:1",
-        "HP1x6-AMP-5:F",
-        "AB-AMP-5Y:1"
+        "HP2x8-TX-A:G",
+        "AB-AMP-4:1"
       ],
       "frequencies": [
         14100000
@@ -3462,90 +3029,6 @@
         "HP2x8-TX-A:2",
         "HP2x8-TX-A:H",
         "AB-AMP-5:1"
-      ],
-      "frequencies": [
-        14100000
-      ]
-    },
-    {
-      "kind": "checkpoint",
-      "endpoint": "AB-AMP-B:1",
-      "band": "B20",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:D",
-        "AB-AMP-B:1"
-      ],
-      "frequencies": [
-        14100000
-      ]
-    },
-    {
-      "kind": "checkpoint",
-      "endpoint": "AB-AMP-3:1",
-      "band": "B20",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:E",
-        "AB-AMP-3:1"
-      ],
-      "frequencies": [
-        14100000
-      ]
-    },
-    {
-      "kind": "checkpoint",
-      "endpoint": "AB-AMP-4:1",
-      "band": "B20",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:G",
-        "AB-AMP-4:1"
       ],
       "frequencies": [
         14100000
@@ -3609,7 +3092,7 @@
     },
     {
       "kind": "checkpoint",
-      "endpoint": "AB-AMP-1:1",
+      "endpoint": "AB-AMP-B40:2",
       "band": "B20",
       "path": [
         "VNA-RE:A",
@@ -3626,10 +3109,216 @@
         "AB-B-2:2",
         "AB-B-2:A",
         "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:F",
-        "AB-AMP-1:1"
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:B",
+        "AB-AMP-B40:2"
+      ],
+      "frequencies": [
+        14100000
+      ]
+    },
+    {
+      "kind": "antenna",
+      "endpoint": "A1-40:1",
+      "band": "B40",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:B",
+        "AB-AMP-B40:2",
+        "AB-AMP-B40:A",
+        "ATT-B40:1",
+        "ATT-B40:A",
+        "AMP-B40:IN",
+        "AMP-B40:OUT",
+        "AB-8A-40:1",
+        "AB-8A-40:A",
+        "AB-A1-40:TX",
+        "AB-A1-40:A",
+        "BPF-A1-HP40:1",
+        "BPF-A1-HP40:A",
+        "A1-40:1"
+      ],
+      "frequencies": [
+        7001000,
+        7005040,
+        7009081,
+        7013122,
+        7017163,
+        7021204,
+        7025244,
+        7029285,
+        7033326,
+        7037367,
+        7041408,
+        7045448,
+        7049489,
+        7053530,
+        7057571,
+        7061612,
+        7065653,
+        7069693,
+        7073734,
+        7077775,
+        7081816,
+        7085857,
+        7089897,
+        7093938,
+        7097979,
+        7102020,
+        7106061,
+        7110102,
+        7114142,
+        7118183,
+        7122224,
+        7126265,
+        7130306,
+        7134346,
+        7138387,
+        7142428,
+        7146469,
+        7150510,
+        7154551,
+        7158591,
+        7162632,
+        7166673,
+        7170714,
+        7174755,
+        7178795,
+        7182836,
+        7186877,
+        7190918,
+        7194959,
+        7199000
+      ]
+    },
+    {
+      "kind": "antenna",
+      "endpoint": "A1-160:1",
+      "band": "B160",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:A",
+        "AB-AMP-B160:2",
+        "AB-AMP-B160:A",
+        "ATT-B160:1",
+        "ATT-B160:A",
+        "AMP-B160:IN",
+        "AMP-B160:OUT",
+        "AB-8A-160:1",
+        "AB-8A-160:A",
+        "AB-A1-160:TX",
+        "AB-A1-160:A",
+        "BPF-A1-HP160:1",
+        "BPF-A1-HP160:A",
+        "A1-160:1"
+      ],
+      "frequencies": [
+        1801000,
+        1805040,
+        1809081,
+        1813122,
+        1817163,
+        1821204,
+        1825244,
+        1829285,
+        1833326,
+        1837367,
+        1841408,
+        1845448,
+        1849489,
+        1853530,
+        1857571,
+        1861612,
+        1865653,
+        1869693,
+        1873734,
+        1877775,
+        1881816,
+        1885857,
+        1889897,
+        1893938,
+        1897979,
+        1902020,
+        1906061,
+        1910102,
+        1914142,
+        1918183,
+        1922224,
+        1926265,
+        1930306,
+        1934346,
+        1938387,
+        1942428,
+        1946469,
+        1950510,
+        1954551,
+        1958591,
+        1962632,
+        1966673,
+        1970714,
+        1974755,
+        1978795,
+        1982836,
+        1986877,
+        1990918,
+        1994959,
+        1999000
+      ]
+    },
+    {
+      "kind": "checkpoint",
+      "endpoint": "AB-AMP-B160:2",
+      "band": "B20",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:A",
+        "AB-AMP-B160:2"
       ],
       "frequencies": [
         14100000
@@ -3637,7 +3326,7 @@
     },
     {
       "kind": "checkpoint",
-      "endpoint": "AB-C12-2:2",
+      "endpoint": "AB-AMP-A:2",
       "band": "B20",
       "path": [
         "VNA-RE:A",
@@ -3654,18 +3343,10 @@
         "AB-B-2:2",
         "AB-B-2:A",
         "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:C",
-        "AB-AMP-2:1",
-        "AB-AMP-2:A",
-        "AB-C12-1:1",
-        "AB-C12-1:A",
-        "ATT-12:1",
-        "ATT-12:A",
-        "AMP-12:IN",
-        "AMP-12:OUT",
-        "AB-C12-2:2"
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:C",
+        "AB-AMP-A:2"
       ],
       "frequencies": [
         14100000
@@ -3690,22 +3371,18 @@
         "AB-B-2:2",
         "AB-B-2:A",
         "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:C",
-        "AB-AMP-2:1",
-        "AB-AMP-2:A",
-        "AB-C12-1:1",
-        "AB-C12-1:A",
-        "ATT-12:1",
-        "ATT-12:A",
-        "AMP-12:IN",
-        "AMP-12:OUT",
-        "AB-C12-2:2",
-        "AB-C12-2:A",
-        "HP1x6-AMP-1:1",
-        "HP1x6-AMP-1:C",
-        "HP6x1-ANT2-1:2",
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:C",
+        "AB-AMP-A:2",
+        "AB-AMP-A:A",
+        "ATT-A:1",
+        "ATT-A:A",
+        "AMP-A:IN",
+        "AMP-A:OUT",
+        "HPSM-A:1",
+        "HPSM-A:B",
+        "HP6x1-ANT2-1:1",
         "HP6x1-ANT2-1:A",
         "HP2x8-ANT2:1",
         "HP2x8-ANT2:B",
@@ -3773,92 +3450,8 @@
       ]
     },
     {
-      "kind": "checkpoint",
-      "endpoint": "AB-AMP-2:1",
-      "band": "B20",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:A",
-        "HP2x8-TX-A:2",
-        "HP2x8-TX-A:C",
-        "AB-AMP-2:1"
-      ],
-      "frequencies": [
-        14100000
-      ]
-    },
-    {
-      "kind": "checkpoint",
-      "endpoint": "AB-AMP-2:2",
-      "band": "B20",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:B",
-        "HP2x8-TX-B:2",
-        "HP2x8-TX-B:D",
-        "AB-AMP-2:2"
-      ],
-      "frequencies": [
-        14100000
-      ]
-    },
-    {
-      "kind": "checkpoint",
-      "endpoint": "AB-AMP-A:2",
-      "band": "B20",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:B",
-        "HP2x8-TX-B:2",
-        "HP2x8-TX-B:C",
-        "AB-AMP-A:2"
-      ],
-      "frequencies": [
-        14100000
-      ]
-    },
-    {
       "kind": "antenna",
-      "endpoint": "A3-OB17-4:1",
+      "endpoint": "A-INB-W:1",
       "band": "B20",
       "path": [
         "VNA-RE:A",
@@ -3885,20 +3478,566 @@
         "AMP-A:IN",
         "AMP-A:OUT",
         "HPSM-A:1",
-        "HPSM-A:C",
-        "HP6x1-ANT3-1:1",
-        "HP6x1-ANT3-1:A",
-        "HP2x8-ANT3:1",
-        "HP2x8-ANT3:D",
-        "AB-A3-20:TX",
-        "AB-A3-20:A",
-        "BPF-A3-HP20:1",
-        "BPF-A3-HP20:A",
-        "A50-A3-20:1",
-        "A50-A3-20:A",
-        "4PLEXER-A3:B20",
-        "4PLEXER-A3:A",
-        "A3-OB17-4:1"
+        "HPSM-A:B",
+        "HP6x1-ANT2-1:1",
+        "HP6x1-ANT2-1:A",
+        "HP2x8-ANT2:1",
+        "HP2x8-ANT2:F",
+        "AB-INB-W:TX",
+        "AB-INB-W:A",
+        "A-INB-W:1"
+      ],
+      "frequencies": [
+        14001000,
+        14008102,
+        14015204,
+        14022306,
+        14029408,
+        14036510,
+        14043612,
+        14050714,
+        14057816,
+        14064918,
+        14072020,
+        14079122,
+        14086224,
+        14093326,
+        14100428,
+        14107530,
+        14114632,
+        14121734,
+        14128836,
+        14135938,
+        14143040,
+        14150142,
+        14157244,
+        14164346,
+        14171448,
+        14178551,
+        14185653,
+        14192755,
+        14199857,
+        14206959,
+        14214061,
+        14221163,
+        14228265,
+        14235367,
+        14242469,
+        14249571,
+        14256673,
+        14263775,
+        14270877,
+        14277979,
+        14285081,
+        14292183,
+        14299285,
+        14306387,
+        14313489,
+        14320591,
+        14327693,
+        14334795,
+        14341897,
+        14349000
+      ]
+    },
+    {
+      "kind": "antenna",
+      "endpoint": "A-INB-W:1",
+      "band": "B10",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:C",
+        "AB-AMP-A:2",
+        "AB-AMP-A:A",
+        "ATT-A:1",
+        "ATT-A:A",
+        "AMP-A:IN",
+        "AMP-A:OUT",
+        "HPSM-A:1",
+        "HPSM-A:B",
+        "HP6x1-ANT2-1:1",
+        "HP6x1-ANT2-1:A",
+        "HP2x8-ANT2:1",
+        "HP2x8-ANT2:F",
+        "AB-INB-W:TX",
+        "AB-INB-W:A",
+        "A-INB-W:1"
+      ],
+      "frequencies": [
+        28001000,
+        28035653,
+        28070306,
+        28104959,
+        28139612,
+        28174265,
+        28208918,
+        28243571,
+        28278224,
+        28312877,
+        28347530,
+        28382183,
+        28416836,
+        28451489,
+        28486142,
+        28520795,
+        28555448,
+        28590102,
+        28624755,
+        28659408,
+        28694061,
+        28728714,
+        28763367,
+        28798020,
+        28832673,
+        28867326,
+        28901979,
+        28936632,
+        28971285,
+        29005938,
+        29040591,
+        29075244,
+        29109897,
+        29144551,
+        29179204,
+        29213857,
+        29248510,
+        29283163,
+        29317816,
+        29352469,
+        29387122,
+        29421775,
+        29456428,
+        29491081,
+        29525734,
+        29560387,
+        29595040,
+        29629693,
+        29664346,
+        29699000
+      ]
+    },
+    {
+      "kind": "antenna",
+      "endpoint": "A-INB-W:1",
+      "band": "B15",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:C",
+        "AB-AMP-A:2",
+        "AB-AMP-A:A",
+        "ATT-A:1",
+        "ATT-A:A",
+        "AMP-A:IN",
+        "AMP-A:OUT",
+        "HPSM-A:1",
+        "HPSM-A:B",
+        "HP6x1-ANT2-1:1",
+        "HP6x1-ANT2-1:A",
+        "HP2x8-ANT2:1",
+        "HP2x8-ANT2:F",
+        "AB-INB-W:TX",
+        "AB-INB-W:A",
+        "A-INB-W:1"
+      ],
+      "frequencies": [
+        21001000,
+        21010142,
+        21019285,
+        21028428,
+        21037571,
+        21046714,
+        21055857,
+        21065000,
+        21074142,
+        21083285,
+        21092428,
+        21101571,
+        21110714,
+        21119857,
+        21129000,
+        21138142,
+        21147285,
+        21156428,
+        21165571,
+        21174714,
+        21183857,
+        21193000,
+        21202142,
+        21211285,
+        21220428,
+        21229571,
+        21238714,
+        21247857,
+        21257000,
+        21266142,
+        21275285,
+        21284428,
+        21293571,
+        21302714,
+        21311857,
+        21321000,
+        21330142,
+        21339285,
+        21348428,
+        21357571,
+        21366714,
+        21375857,
+        21385000,
+        21394142,
+        21403285,
+        21412428,
+        21421571,
+        21430714,
+        21439857,
+        21449000
+      ]
+    },
+    {
+      "kind": "antenna",
+      "endpoint": "A2-OB11-3:1",
+      "band": "B15",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:C",
+        "AB-AMP-A:2",
+        "AB-AMP-A:A",
+        "ATT-A:1",
+        "ATT-A:A",
+        "AMP-A:IN",
+        "AMP-A:OUT",
+        "HPSM-A:1",
+        "HPSM-A:B",
+        "HP6x1-ANT2-1:1",
+        "HP6x1-ANT2-1:A",
+        "HP2x8-ANT2:1",
+        "HP2x8-ANT2:C",
+        "AB-A2-15:TX",
+        "AB-A2-15:A",
+        "BPF-A2-HP15:1",
+        "BPF-A2-HP15:A",
+        "A50-A2-15:1",
+        "A50-A2-15:A",
+        "3PLEXER-A2:B15",
+        "3PLEXER-A2:A",
+        "A2-OB11-3:1"
+      ],
+      "frequencies": [
+        21001000,
+        21010142,
+        21019285,
+        21028428,
+        21037571,
+        21046714,
+        21055857,
+        21065000,
+        21074142,
+        21083285,
+        21092428,
+        21101571,
+        21110714,
+        21119857,
+        21129000,
+        21138142,
+        21147285,
+        21156428,
+        21165571,
+        21174714,
+        21183857,
+        21193000,
+        21202142,
+        21211285,
+        21220428,
+        21229571,
+        21238714,
+        21247857,
+        21257000,
+        21266142,
+        21275285,
+        21284428,
+        21293571,
+        21302714,
+        21311857,
+        21321000,
+        21330142,
+        21339285,
+        21348428,
+        21357571,
+        21366714,
+        21375857,
+        21385000,
+        21394142,
+        21403285,
+        21412428,
+        21421571,
+        21430714,
+        21439857,
+        21449000
+      ]
+    },
+    {
+      "kind": "antenna",
+      "endpoint": "A-INB-E:1",
+      "band": "B15",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:C",
+        "AB-AMP-A:2",
+        "AB-AMP-A:A",
+        "ATT-A:1",
+        "ATT-A:A",
+        "AMP-A:IN",
+        "AMP-A:OUT",
+        "HPSM-A:1",
+        "HPSM-A:B",
+        "HP6x1-ANT2-1:1",
+        "HP6x1-ANT2-1:A",
+        "HP2x8-ANT2:1",
+        "HP2x8-ANT2:G",
+        "AB-INB-E:TX",
+        "AB-INB-E:A",
+        "A-INB-E:1"
+      ],
+      "frequencies": [
+        21001000,
+        21010142,
+        21019285,
+        21028428,
+        21037571,
+        21046714,
+        21055857,
+        21065000,
+        21074142,
+        21083285,
+        21092428,
+        21101571,
+        21110714,
+        21119857,
+        21129000,
+        21138142,
+        21147285,
+        21156428,
+        21165571,
+        21174714,
+        21183857,
+        21193000,
+        21202142,
+        21211285,
+        21220428,
+        21229571,
+        21238714,
+        21247857,
+        21257000,
+        21266142,
+        21275285,
+        21284428,
+        21293571,
+        21302714,
+        21311857,
+        21321000,
+        21330142,
+        21339285,
+        21348428,
+        21357571,
+        21366714,
+        21375857,
+        21385000,
+        21394142,
+        21403285,
+        21412428,
+        21421571,
+        21430714,
+        21439857,
+        21449000
+      ]
+    },
+    {
+      "kind": "antenna",
+      "endpoint": "A-INB-E:1",
+      "band": "B10",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:C",
+        "AB-AMP-A:2",
+        "AB-AMP-A:A",
+        "ATT-A:1",
+        "ATT-A:A",
+        "AMP-A:IN",
+        "AMP-A:OUT",
+        "HPSM-A:1",
+        "HPSM-A:B",
+        "HP6x1-ANT2-1:1",
+        "HP6x1-ANT2-1:A",
+        "HP2x8-ANT2:1",
+        "HP2x8-ANT2:G",
+        "AB-INB-E:TX",
+        "AB-INB-E:A",
+        "A-INB-E:1"
+      ],
+      "frequencies": [
+        28001000,
+        28035653,
+        28070306,
+        28104959,
+        28139612,
+        28174265,
+        28208918,
+        28243571,
+        28278224,
+        28312877,
+        28347530,
+        28382183,
+        28416836,
+        28451489,
+        28486142,
+        28520795,
+        28555448,
+        28590102,
+        28624755,
+        28659408,
+        28694061,
+        28728714,
+        28763367,
+        28798020,
+        28832673,
+        28867326,
+        28901979,
+        28936632,
+        28971285,
+        29005938,
+        29040591,
+        29075244,
+        29109897,
+        29144551,
+        29179204,
+        29213857,
+        29248510,
+        29283163,
+        29317816,
+        29352469,
+        29387122,
+        29421775,
+        29456428,
+        29491081,
+        29525734,
+        29560387,
+        29595040,
+        29629693,
+        29664346,
+        29699000
+      ]
+    },
+    {
+      "kind": "antenna",
+      "endpoint": "A-INB-E:1",
+      "band": "B20",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:C",
+        "AB-AMP-A:2",
+        "AB-AMP-A:A",
+        "ATT-A:1",
+        "ATT-A:A",
+        "AMP-A:IN",
+        "AMP-A:OUT",
+        "HPSM-A:1",
+        "HPSM-A:B",
+        "HP6x1-ANT2-1:1",
+        "HP6x1-ANT2-1:A",
+        "HP2x8-ANT2:1",
+        "HP2x8-ANT2:G",
+        "AB-INB-E:TX",
+        "AB-INB-E:A",
+        "A-INB-E:1"
       ],
       "frequencies": [
         14001000,
@@ -3955,7 +4094,7 @@
     },
     {
       "kind": "checkpoint",
-      "endpoint": "AB-AMP-1:2",
+      "endpoint": "AB-8A-40:2",
       "band": "B20",
       "path": [
         "VNA-RE:A",
@@ -3974,8 +4113,20 @@
         "LPSM-B:1",
         "LPSM-B:B",
         "HP2x8-TX-B:2",
-        "HP2x8-TX-B:F",
-        "AB-AMP-1:2"
+        "HP2x8-TX-B:C",
+        "AB-AMP-A:2",
+        "AB-AMP-A:A",
+        "ATT-A:1",
+        "ATT-A:A",
+        "AMP-A:IN",
+        "AMP-A:OUT",
+        "HPSM-A:1",
+        "HPSM-A:A",
+        "HP6x1-ANT1-1:1",
+        "HP6x1-ANT1-1:A",
+        "HP2x8-ANT1:1",
+        "HP2x8-ANT1:C",
+        "AB-8A-40:2"
       ],
       "frequencies": [
         14100000
@@ -3983,7 +4134,7 @@
     },
     {
       "kind": "checkpoint",
-      "endpoint": "AB-C12-2:1",
+      "endpoint": "AB-8A-160:2",
       "band": "B20",
       "path": [
         "VNA-RE:A",
@@ -4002,126 +4153,20 @@
         "LPSM-B:1",
         "LPSM-B:B",
         "HP2x8-TX-B:2",
-        "HP2x8-TX-B:F",
-        "AB-AMP-1:2",
-        "AB-AMP-1:A",
-        "ATT-1:1",
-        "ATT-1:A",
-        "AMP-1:IN",
-        "AMP-1:OUT",
-        "AB-C12-2:1"
-      ],
-      "frequencies": [
-        14100000
-      ]
-    },
-    {
-      "kind": "checkpoint",
-      "endpoint": "AB-AMP-B160:2",
-      "band": "B20",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:B",
-        "HP2x8-TX-B:2",
-        "HP2x8-TX-B:A",
-        "AB-AMP-B160:2"
-      ],
-      "frequencies": [
-        14100000
-      ]
-    },
-    {
-      "kind": "checkpoint",
-      "endpoint": "AB-AMP-B40:2",
-      "band": "B20",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:B",
-        "HP2x8-TX-B:2",
-        "HP2x8-TX-B:B",
-        "AB-AMP-B40:2"
-      ],
-      "frequencies": [
-        14100000
-      ]
-    },
-    {
-      "kind": "checkpoint",
-      "endpoint": "AB-AMP-3:2",
-      "band": "B20",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:B",
-        "HP2x8-TX-B:2",
-        "HP2x8-TX-B:E",
-        "AB-AMP-3:2"
-      ],
-      "frequencies": [
-        14100000
-      ]
-    },
-    {
-      "kind": "checkpoint",
-      "endpoint": "AB-AMP-4:2",
-      "band": "B20",
-      "path": [
-        "VNA-RE:A",
-        "AB-B3-VNA:2",
-        "AB-B3-VNA:A",
-        "AB-TX-B3:1",
-        "AB-TX-B3:B",
-        "LP6x1-B:6",
-        "LP6x1-B:A",
-        "AB-B-1:1",
-        "AB-B-1:B",
-        "BPF-TX-B-BYPASS:1",
-        "BPF-TX-B-BYPASS:A",
-        "AB-B-2:2",
-        "AB-B-2:A",
-        "LPSM-B:1",
-        "LPSM-B:B",
-        "HP2x8-TX-B:2",
-        "HP2x8-TX-B:G",
-        "AB-AMP-4:2"
+        "HP2x8-TX-B:C",
+        "AB-AMP-A:2",
+        "AB-AMP-A:A",
+        "ATT-A:1",
+        "ATT-A:A",
+        "AMP-A:IN",
+        "AMP-A:OUT",
+        "HPSM-A:1",
+        "HPSM-A:A",
+        "HP6x1-ANT1-1:1",
+        "HP6x1-ANT1-1:A",
+        "HP2x8-ANT1:1",
+        "HP2x8-ANT1:A",
+        "AB-8A-160:2"
       ],
       "frequencies": [
         14100000
@@ -4157,7 +4202,7 @@
     },
     {
       "kind": "checkpoint",
-      "endpoint": "AB-AMP-B:2",
+      "endpoint": "AB-AMP-5Y:1",
       "band": "B20",
       "path": [
         "VNA-RE:A",
@@ -4174,8 +4219,130 @@
         "AB-B-2:2",
         "AB-B-2:A",
         "LPSM-B:1",
-        "LPSM-B:C",
-        "AB-AMP-B:2"
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:H",
+        "AB-AMP-5:2",
+        "AB-AMP-5:A",
+        "ATT-5:1",
+        "ATT-5:A",
+        "AMP-5:IN",
+        "AMP-5:OUT",
+        "HP1x6-AMP-5:1",
+        "HP1x6-AMP-5:F",
+        "AB-AMP-5Y:1"
+      ],
+      "frequencies": [
+        14100000
+      ]
+    },
+    {
+      "kind": "checkpoint",
+      "endpoint": "AB-AMP-4:2",
+      "band": "B20",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:G",
+        "AB-AMP-4:2"
+      ],
+      "frequencies": [
+        14100000
+      ]
+    },
+    {
+      "kind": "checkpoint",
+      "endpoint": "AB-AMP-3:2",
+      "band": "B20",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:E",
+        "AB-AMP-3:2"
+      ],
+      "frequencies": [
+        14100000
+      ]
+    },
+    {
+      "kind": "checkpoint",
+      "endpoint": "AB-AMP-2:2",
+      "band": "B20",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:D",
+        "AB-AMP-2:2"
+      ],
+      "frequencies": [
+        14100000
+      ]
+    },
+    {
+      "kind": "checkpoint",
+      "endpoint": "AB-AMP-1:2",
+      "band": "B20",
+      "path": [
+        "VNA-RE:A",
+        "AB-B3-VNA:2",
+        "AB-B3-VNA:A",
+        "AB-TX-B3:1",
+        "AB-TX-B3:B",
+        "LP6x1-B:6",
+        "LP6x1-B:A",
+        "AB-B-1:1",
+        "AB-B-1:B",
+        "BPF-TX-B-BYPASS:1",
+        "BPF-TX-B-BYPASS:A",
+        "AB-B-2:2",
+        "AB-B-2:A",
+        "LPSM-B:1",
+        "LPSM-B:B",
+        "HP2x8-TX-B:2",
+        "HP2x8-TX-B:F",
+        "AB-AMP-1:2"
       ],
       "frequencies": [
         14100000
@@ -4664,14 +4831,14 @@
     "AB-A3-20:TX-A",
     "AB-A3-40:TX-A",
     "AB-A3-80:TX-A",
-    "AB-AMP-1:2-A",
+    "AB-AMP-1:1-A",
     "AB-AMP-2:1-A",
     "AB-AMP-3:1-A",
     "AB-AMP-4:1-A",
-    "AB-AMP-5:1-A",
+    "AB-AMP-5:2-A",
     "AB-AMP-A:2-A",
-    "AB-AMP-B160:1-A",
-    "AB-AMP-B40:1-A",
+    "AB-AMP-B160:2-A",
+    "AB-AMP-B40:2-A",
     "AB-AMP-B:2-A",
     "AB-B-1:1-A",
     "AB-B-1:1-B",
@@ -4726,19 +4893,16 @@
     "HP1x4-A1-10:1-B",
     "HP1x4-A1-10:1-C",
     "HP1x4-A1-10:1-D",
-    "HP1x6-AMP-1:1-C",
+    "HP1x6-AMP-1:1-A",
     "HP1x6-AMP-2:1-A",
-    "HP1x6-AMP-2:1-E",
-    "HP1x6-AMP-3:1-E",
+    "HP1x6-AMP-3:1-A",
     "HP1x6-AMP-4:1-E",
-    "HP1x6-AMP-5:1-A",
-    "HP1x6-AMP-5:1-C",
     "HP1x6-AMP-5:1-F",
     "HP2x8-ANT1:1-A",
     "HP2x8-ANT1:1-B",
     "HP2x8-ANT1:1-C",
-    "HP2x8-ANT1:2-D",
-    "HP2x8-ANT1:2-E",
+    "HP2x8-ANT1:1-D",
+    "HP2x8-ANT1:1-E",
     "HP2x8-ANT1:2-G",
     "HP2x8-ANT2:1-B",
     "HP2x8-ANT2:1-C",
@@ -4746,14 +4910,12 @@
     "HP2x8-ANT2:1-G",
     "HP2x8-ANT2:2-A",
     "HP2x8-ANT2:2-D",
-    "HP2x8-ANT2:2-F",
-    "HP2x8-ANT2:2-G",
     "HP2x8-ANT3:1-A",
     "HP2x8-ANT3:1-B",
-    "HP2x8-ANT3:1-D",
-    "HP2x8-ANT3:1-F",
     "HP2x8-ANT3:2-C",
+    "HP2x8-ANT3:2-D",
     "HP2x8-ANT3:2-E",
+    "HP2x8-ANT3:2-F",
     "HP2x8-ANT3:2-H",
     "HP2x8-TX-A:2-A",
     "HP2x8-TX-A:2-B",
@@ -4771,18 +4933,17 @@
     "HP2x8-TX-B:2-F",
     "HP2x8-TX-B:2-G",
     "HP2x8-TX-B:2-H",
+    "HP6x1-ANT1-1:1-A",
+    "HP6x1-ANT1-1:2-A",
     "HP6x1-ANT1-1:4-A",
-    "HP6x1-ANT1-1:6-A",
+    "HP6x1-ANT1-1:5-A",
     "HP6x1-ANT1-2:6-A",
-    "HP6x1-ANT2-1:2-A",
-    "HP6x1-ANT2-1:6-A",
+    "HP6x1-ANT2-1:1-A",
     "HP6x1-ANT2-2:6-A",
-    "HP6x1-ANT3-1:1-A",
     "HP6x1-ANT3-1:3-A",
-    "HP6x1-ANT3-1:4-A",
-    "HP6x1-ANT3-1:5-A",
     "HP6x1-ANT3-2:6-A",
-    "HPSM-A:1-C",
+    "HPSM-A:1-A",
+    "HPSM-A:1-B",
     "HPSM-B:1-A",
     "HPSM-B:1-B",
     "HPSM-B:1-C",
@@ -4796,48 +4957,51 @@
   "uncovered": [
     "AB-8A-160:2-A",
     "AB-8A-40:2-A",
-    "AB-AMP-1:1-A",
+    "AB-AMP-1:2-A",
     "AB-AMP-2:2-A",
     "AB-AMP-3:2-A",
     "AB-AMP-4:2-A",
-    "AB-AMP-5:2-A",
+    "AB-AMP-5:1-A",
     "AB-AMP-5Y:1-A",
     "AB-AMP-A:1-A",
-    "AB-AMP-B160:2-A",
-    "AB-AMP-B40:2-A",
+    "AB-AMP-B160:1-A",
+    "AB-AMP-B40:1-A",
     "AB-AMP-B:1-A",
     "AB-B-2:1-A",
     "AB-C12-2:1-A",
-    "HP1x6-AMP-1:1-A",
     "HP1x6-AMP-1:1-B",
+    "HP1x6-AMP-1:1-C",
     "HP1x6-AMP-1:1-D",
     "HP1x6-AMP-1:1-E",
     "HP1x6-AMP-1:1-F",
     "HP1x6-AMP-2:1-B",
     "HP1x6-AMP-2:1-C",
     "HP1x6-AMP-2:1-D",
+    "HP1x6-AMP-2:1-E",
     "HP1x6-AMP-2:1-F",
-    "HP1x6-AMP-3:1-A",
     "HP1x6-AMP-3:1-B",
     "HP1x6-AMP-3:1-C",
     "HP1x6-AMP-3:1-D",
+    "HP1x6-AMP-3:1-E",
     "HP1x6-AMP-3:1-F",
     "HP1x6-AMP-4:1-A",
     "HP1x6-AMP-4:1-B",
     "HP1x6-AMP-4:1-C",
     "HP1x6-AMP-4:1-D",
     "HP1x6-AMP-4:1-F",
+    "HP1x6-AMP-5:1-A",
     "HP1x6-AMP-5:1-B",
+    "HP1x6-AMP-5:1-C",
     "HP1x6-AMP-5:1-D",
     "HP1x6-AMP-5:1-E",
-    "HP2x8-ANT1:1-D",
-    "HP2x8-ANT1:1-E",
     "HP2x8-ANT1:1-F",
     "HP2x8-ANT1:1-G",
     "HP2x8-ANT1:1-H",
     "HP2x8-ANT1:2-A",
     "HP2x8-ANT1:2-B",
     "HP2x8-ANT1:2-C",
+    "HP2x8-ANT1:2-D",
+    "HP2x8-ANT1:2-E",
     "HP2x8-ANT1:2-F",
     "HP2x8-ANT1:2-H",
     "HP2x8-ANT2:1-A",
@@ -4847,15 +5011,17 @@
     "HP2x8-ANT2:2-B",
     "HP2x8-ANT2:2-C",
     "HP2x8-ANT2:2-E",
+    "HP2x8-ANT2:2-F",
+    "HP2x8-ANT2:2-G",
     "HP2x8-ANT2:2-H",
     "HP2x8-ANT3:1-C",
+    "HP2x8-ANT3:1-D",
     "HP2x8-ANT3:1-E",
+    "HP2x8-ANT3:1-F",
     "HP2x8-ANT3:1-G",
     "HP2x8-ANT3:1-H",
     "HP2x8-ANT3:2-A",
     "HP2x8-ANT3:2-B",
-    "HP2x8-ANT3:2-D",
-    "HP2x8-ANT3:2-F",
     "HP2x8-ANT3:2-G",
     "HP2x8-TX-A:1-A",
     "HP2x8-TX-A:1-B",
@@ -4873,33 +5039,34 @@
     "HP2x8-TX-B:1-F",
     "HP2x8-TX-B:1-G",
     "HP2x8-TX-B:1-H",
-    "HP6x1-ANT1-1:1-A",
-    "HP6x1-ANT1-1:2-A",
     "HP6x1-ANT1-1:3-A",
-    "HP6x1-ANT1-1:5-A",
+    "HP6x1-ANT1-1:6-A",
     "HP6x1-ANT1-2:1-A",
     "HP6x1-ANT1-2:2-A",
     "HP6x1-ANT1-2:3-A",
     "HP6x1-ANT1-2:4-A",
     "HP6x1-ANT1-2:5-A",
-    "HP6x1-ANT2-1:1-A",
+    "HP6x1-ANT2-1:2-A",
     "HP6x1-ANT2-1:3-A",
     "HP6x1-ANT2-1:4-A",
     "HP6x1-ANT2-1:5-A",
+    "HP6x1-ANT2-1:6-A",
     "HP6x1-ANT2-2:1-A",
     "HP6x1-ANT2-2:2-A",
     "HP6x1-ANT2-2:3-A",
     "HP6x1-ANT2-2:4-A",
     "HP6x1-ANT2-2:5-A",
+    "HP6x1-ANT3-1:1-A",
     "HP6x1-ANT3-1:2-A",
+    "HP6x1-ANT3-1:4-A",
+    "HP6x1-ANT3-1:5-A",
     "HP6x1-ANT3-1:6-A",
     "HP6x1-ANT3-2:1-A",
     "HP6x1-ANT3-2:2-A",
     "HP6x1-ANT3-2:3-A",
     "HP6x1-ANT3-2:4-A",
     "HP6x1-ANT3-2:5-A",
-    "HPSM-A:1-A",
-    "HPSM-A:1-B",
+    "HPSM-A:1-C",
     "LPSM-A:1-B",
     "LPSM-A:1-C"
   ],
@@ -31308,11 +31475,20 @@
     "RX2x4-B1",
     "RX2x4-B2"
   ],
+  "switching_estimate": {
+    "output_changes": 229,
+    "device_writes": 549,
+    "contact_estimate_devices": [
+      "HP2x8-ANT1",
+      "HP2x8-ANT2",
+      "HP2x8-TX-A",
+      "HP2x8-TX-B"
+    ]
+  },
   "scheduled_band_connections": [
     "B10 3PLEXER-A2:B10-A",
     "B10 4PLEXER-A3:B10-A",
-    "B10 AMP-3:IN-OUT",
-    "B10 AMP-5:IN-OUT",
+    "B10 AMP-A:IN-OUT",
     "B10 AMP-B:IN-OUT",
     "B10 BPF-A1-HP10:1-A",
     "B10 BPF-A2-HP10:1-A",
@@ -31320,7 +31496,8 @@
     "B10 BPF-TX-B-BYPASS:1-A",
     "B15 3PLEXER-A2:B15-A",
     "B15 4PLEXER-A3:B15-A",
-    "B15 AMP-5:IN-OUT",
+    "B15 AMP-3:IN-OUT",
+    "B15 AMP-A:IN-OUT",
     "B15 AMP-B:IN-OUT",
     "B15 BPF-A1-HP15:1-A",
     "B15 BPF-A2-HP15:1-A",
@@ -31352,6 +31529,7 @@
     "B40 BPF-A3-HP40:1-A",
     "B40 BPF-TX-B-BYPASS:1-A",
     "B80 AMP-2:IN-OUT",
+    "B80 AMP-4:IN-OUT",
     "B80 BPF-A1-HP80:1-A",
     "B80 BPF-A3-HP80:1-A",
     "B80 BPF-TX-B-BYPASS:1-A"

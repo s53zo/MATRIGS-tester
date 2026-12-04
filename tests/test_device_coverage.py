@@ -1,4 +1,5 @@
 import json
+from itertools import permutations, product
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -19,8 +20,10 @@ from daily_plan import (
     physical_devices,
     relay_cost,
     uses_bypass,
+    switching_estimate,
 )
 from daily_report import key
+from relay_switching import RelayModel
 from station_overview import summarize
 
 
@@ -382,9 +385,119 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(relay_cost(off, {}), (0, 1))
         self.assertEqual(relay_cost(on, off), (1, 1))
         self.assertEqual(relay_cost(off, {"T": (None, "B10")}), (0, 0))
-        self.assertEqual(relay_cost(on, {"T": ("1-A", "B10")}), (1, 1))
+        self.assertEqual(relay_cost(on, {"T": ("1-A", "B10")}), (0, 1))
         self.assertEqual(
-            relay_cost(on, dict(on, **{"AB-B3-VNA": ("1-A", "B10")})), (0, 0)
+            relay_cost(on, dict(on, **{"AB-B3-VNA": ("1-A", "B10")})), (0, 2)
+        )
+
+    def test_output_changes_use_the_driver_wiring(self):
+        def step(driver, old, new, old_band="B20", new_band="B20"):
+            return relay_cost(
+                {"S": (old, old_band)},
+                {"S": (new, new_band)},
+                {"S": {"relay_driver": driver}},
+            )
+
+        self.assertEqual(step("2x8-4o3a-16pin", "1-A", "1-B"), (2, 1))
+        self.assertEqual(step("2x1-s52ka-2pin", "TX-A", "1-A"), (0, 1))
+        self.assertEqual(step("1x2-s52ka-2pin", "2-RX", "1-B"), (0, 1))
+        self.assertEqual(step("2x8-4o3a-16pin", "1-A", "1-A", new_band="B40"), (0, 1))
+        self.assertEqual(step("bpf-6pin", "1-A", "1-A", new_band="B40"), (2, 1))
+        self.assertEqual(step("1x2-1pin", None, "1-A"), (0, 1))
+        self.assertEqual(step("sm-sj2w-4pin", None, "1-B"), (2, 1))
+        self.assertEqual(step("sm-sj2w-4pin", "1-A", "1-B"), (2, 1))
+        self.assertEqual(step("sm-qrocz-12m-4pin", None, "1-D"), (4, 1))
+        self.assertEqual(step("sm-qrocz-12m-4pin", "1-D", "1-C"), (1, 1))
+        self.assertEqual(step("AUTO-HANDLE", "1-A", "1-B"), (0, 1))
+
+    def test_a1_sweep_counts_only_range_changes_and_holds_its_last_position(self):
+        model = RelayModel({"A1-80": {"relay_driver": "ob804020-80m-3pin"}})
+        idle = model.state({})
+        visit = model.state(
+            {"A1-80": ("1-SINK", "B80")}, [3501000, 3661000, 3750000, 3799000]
+        )
+        self.assertEqual(model.transition(idle, visit), (5, 8))
+        self.assertEqual(model.transition(visit, idle), (0, 1))
+
+    def test_driver_mapping_refresh_and_safe_fallback(self):
+        import os
+        from relay_switching import driver_types
+
+        with TemporaryDirectory() as work:
+            path = Path(work) / "flow.json"
+            with patch.dict(os.environ, {"MATRIGS_DRIVER_FLOW": str(path)}):
+                self.assertEqual(driver_types("offline"), {})
+                for model in ("sm-sj2w-4pin", "AUTO-HANDLE"):
+                    flow = dict(
+                        type="function",
+                        name="MAPPINGS",
+                        func="global.set('MAPPINGS', { /* commented */ 'S': {type: '"
+                        + model
+                        + "'}, });",
+                    )
+                    path.write_text(json.dumps([flow]))
+                    self.assertEqual(driver_types("offline"), {"S": model})
+                path.write_text(
+                    json.dumps([dict(flow, func="global.set('MAPPINGS', {S: code()})")])
+                )
+                self.assertEqual(driver_types("offline"), {})
+
+    def test_small_tour_matches_exhaustive_route_and_order_search(self):
+        # Four sweeps can share either upstream chain. Two other visits require
+        # their particular chains. The first fixed reference also shares one.
+        devices = {
+            u: dict(type="2x1", relay_driver="2x1-s52ka-2pin") for u in ("S", "T")
+        }
+        ref = route("reference", "LOAD-2KA", ["S"])
+        choices = [
+            [route("antenna", "A-" + uid, via) for via in variants]
+            for uid, variants in (
+                ("AA", [["S"]]),
+                ("BB", [["T"]]),
+                ("CC", [["T"], ["S"]]),
+                ("DD", [["S"], ["T"]]),
+            )
+        ]
+        catalog = [ref, *(j for group in choices for j in group)]
+        jobs = [ref, *(group[0] for group in choices)]
+        required = {(j["endpoint"], j["band"]) for j in jobs}
+
+        def score(tour):
+            estimate = switching_estimate(tour, devices)
+            return estimate["output_changes"], estimate["device_writes"]
+
+        optimal = min(
+            score([ref, *permutation])
+            for selected in product(*choices)
+            for permutation in permutations(selected)
+        )
+        planned = optimize_schedule(jobs, catalog, devices, required, set())
+        self.assertEqual(score(planned), optimal)
+        self.assertLess(score(planned), score(jobs))
+        self.assertIs(planned[0], ref)
+        self.assertEqual({(j["endpoint"], j["band"]) for j in planned}, required)
+
+    def test_two_visits_can_exchange_coverage_of_two_branches(self):
+        devices = {uid: {"type": "2x1"} for uid in ("S", "T", "X", "Y")}
+        ref = route("reference", "LOAD-2KA", ["S", "T"])
+        first = route("antenna", "A-E", ["S", "T", "X"])
+        second = route("antenna", "A-W", ["S", "T", "Y"])
+        for job in (first, second):
+            job["path"] = [
+                pin.replace(":1", ":2") if pin in {"S:1", "T:1"} else pin
+                for pin in job["path"]
+            ]
+        alternate_east = route("antenna", "A-E", ["Y"])
+        alternate_west = route("antenna", "A-W", ["X"])
+        original = [ref, first, second]
+        candidates = [*original, alternate_east, alternate_west]
+        required = {(j["endpoint"], j["band"]) for j in original}
+        result = optimize_schedule(original, candidates, devices, required, set())
+        self.assertEqual(result[0], ref)
+        self.assertCountEqual(result[1:], [alternate_east, alternate_west])
+        self.assertEqual(
+            set.union(*(physical_devices(j) for j in original)),
+            set.union(*(physical_devices(j) for j in result)),
         )
 
     def test_alternate_route_saves_switches_without_losing_grids_history_or_coverage(
@@ -417,7 +530,7 @@ class CoverageTests(unittest.TestCase):
         station = Mock()
         station.read.return_value = dict(f=14175000, SWR=1.1, R=50, X=0)
         other = route("load-route", "LOAD-2KA", ["U"])
-        station.switching_cost.side_effect = lambda job: (
+        station.switching_cost.side_effect = lambda job, *, frequency: (
             (0, 0) if job is other else (4, 6)
         )
         result = isolate_route(

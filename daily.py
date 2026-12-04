@@ -20,6 +20,7 @@ from daily_diagnosis import (
     repeat_verdict,
 )
 from station_errors import AcquisitionError
+from relay_switching import RelayModel, a1_rx_pattern
 from daily_plan import (
     DEFAULT_DIAGRAM,
     SOURCE,
@@ -32,7 +33,6 @@ from daily_plan import (
     terminated_input,
     physical_devices,
     plan,
-    relay_cost,
     settings,
     switching_distances,
     transitions,
@@ -42,7 +42,6 @@ from daily_plan import (
 )
 from measure_v11 import (
     A1_80_COVERAGE,
-    A1_80_WINDOWS,
     BANDS,
     CHECKPOINT_BAND,
     CHECKPOINT_HZ,
@@ -97,13 +96,7 @@ def a1_rx_range(frequency):
         raise UnsupportedFrequency(
             f"A1-80 cannot be measured at {frequency} Hz. Use {A1_80_COVERAGE}."
         )
-    if frequency <= A1_80_WINDOWS[0][1]:
-        return "001"
-    if frequency <= 3_740_000:
-        return "010"
-    if frequency <= 3_770_000:
-        return "100"
-    return "000"
+    return a1_rx_pattern(frequency)
 
 
 def assumed_a1_selection(uid, internal):
@@ -162,6 +155,7 @@ class Station:
         self.bus = bus
         self.devices = devices
         self.analyzer = Analyzer(bus)
+        self.relay_model = RelayModel(devices)
         self.owned = set()
         self.pending_acquisitions = set()
         self.confirmations = {}
@@ -404,21 +398,32 @@ class Station:
             )
         return current
 
-    def switching_cost(self, job):
-        return relay_cost(self.current_settings(), settings(job, self.devices))
+    def switching_cost(self, job, *, frequency=None):
+        previous = self.relay_model.state(
+            self.current_settings(),
+            current_a1=int(self.a1_range, 2) if self.a1_range else None,
+        )
+        target = self.relay_model.state(
+            settings(job, self.devices),
+            job["frequencies"] if frequency is None else [frequency],
+        )
+        return self.relay_model.transition(previous, target)
 
     def prepare(self, job, *, initialize_checkpoint=False):
         self.active_band = None
         wanted = self.preflight(job)
         self.active_path = job["path"]
         self.release(self.owned - wanted.keys())
-        for uid, (pair, band) in wanted.items():
-            entering = uid not in self.owned
-            if entering:
+        entering = wanted.keys() - self.owned
+        # Reserve independent devices first so their MODE changes settle together.
+        for uid in wanted:
+            if uid in entering:
                 self.send(uid, "MODE", "TEST", lambda s: s.get("MODE") == "TEST")
+        for uid in sorted(wanted, key=lambda uid: uid in entering):
+            pair, band = wanted[uid]
             if (
                 uid == "A1-80"
-                and not entering
+                and uid not in entering
                 and self.a1_range is not None
                 and self.confirmations[uid](self.bus.status_cache.get(uid, {}))
             ):
@@ -428,7 +433,7 @@ class Station:
                 uid,
                 None if uid == "A1-80" else pair,
                 band,
-                force=entering and initialize_checkpoint and pair is None,
+                force=uid in entering and initialize_checkpoint and pair is None,
             )
             if uid == "A1-80":
                 self.a1_range = None
@@ -820,7 +825,15 @@ def coverage_batches(manifest, candidates, station, meta, folder, rejected):
         ):
             # Resume from the last control or the released path after a failure.
             distance = switching_distances(
-                primary, manifest["devices"], len(primary), station.current_settings()
+                primary,
+                manifest["devices"],
+                len(primary),
+                station.current_settings(),
+                current_a1=(
+                    int(station.a1_range, 2)
+                    if isinstance(station.a1_range, str)
+                    else None
+                ),
             )
             order = order_visits(list(range(len(primary))), distance)
             primary = [primary[i] for i in order]
@@ -1108,7 +1121,6 @@ def _execute(
         bus = DailyBus(args.broker, args.port, False)
         station = Station(bus, manifest["devices"], args.settle_ms / 1000, audit)
         time.sleep(1)
-        previous = {}
         rejected = set()
         with (folder / "measure.jsonl").open("a", buffering=1) as out:
             stages = (
@@ -1132,11 +1144,10 @@ def _execute(
             )
             for pending in batches:
                 while pending:
-                    job = min(
-                        pending,
-                        key=lambda j: relay_cost(
-                            previous, settings(j, manifest["devices"])
-                        ),
+                    job = (
+                        pending[0]
+                        if len(pending) == 1
+                        else min(pending, key=station.switching_cost)
                     )
                     pending.remove(job)
                     stage = job["kind"]
@@ -1194,13 +1205,14 @@ def _execute(
                             else "completed"
                         )
                         meta[counter] += 1
-                        previous = settings(job, manifest["devices"])
                         if full:
                             pair = [job["endpoint"], job["band"]]
                             if pair in meta["pending_measurements"]:
                                 meta["pending_measurements"].remove(pair)
                             credit_devices(meta, physical_devices(job))
-                            for uid, config in previous.items():
+                            for uid, config in settings(
+                                job, manifest["devices"]
+                            ).items():
                                 rejected.discard((uid, None))
                                 rejected.discard((uid, config))
                     except RuntimeError as err:
@@ -1223,7 +1235,6 @@ def _execute(
                         if isinstance(err, AcquisitionError):
                             raise
                         station.release(station.owned.copy())
-                        previous = {}
                         if (
                             isinstance(err, UnavailableDevice)
                             and f is None

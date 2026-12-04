@@ -614,6 +614,7 @@ def run(
     # The daily modules use the MQTT primitives defined above.
     from daily import DailyBus, ROUTED, STATION_LOCK, Station
     from station_errors import AcquisitionError
+    from relay_switching import driver_types
 
     routes = read_csv_routes(paths_csv, freq)
     with STATION_LOCK.open("a") as lock:
@@ -641,6 +642,9 @@ def run(
             }
             if devices.get("VNA-RE", {}).get("type") != "VNA":
                 raise AcquisitionError("Missing VNA-RE source in the station inventory")
+            for uid, driver in driver_types(broker).items():
+                if uid in devices:
+                    devices[uid]["relay_driver"] = driver
             jobs = csv_jobs(routes, devices, freq)
             if not bus.wait_status(
                 ROUTED,

@@ -9,6 +9,7 @@ from collections import Counter, defaultdict, deque
 from functools import cache
 
 import networkx as nx
+from relay_switching import KNOWN_DRIVERS, VIRTUAL, RelayModel, driver_types
 from measure_v11 import (
     BANDS,
     CHECKPOINT_BAND,
@@ -19,7 +20,6 @@ from measure_v11 import (
 )
 
 HF = tuple(b for b in BANDS if b != "B6")
-VIRTUAL = {"AB-B3-VNA"}
 SOURCE = "VNA-RE:A"
 BYPASS = "BPF-TX-B-BYPASS"
 DEFAULT_DIAGRAM = "http://10.0.10.9/diagram.xml"
@@ -55,12 +55,15 @@ def inventory(host, port):
     )
     if result.returncode not in (0, 27) or not result.stdout.strip():
         raise RuntimeError(f"Device discovery failed: {result.stderr.strip()}")
+    models = driver_types(host)
     devices = {}
     for line in result.stdout.splitlines():
         topic, payload = line.split(" ", 1)
         _, _, _, kind, _, uid = topic.split("/")
         status = json.loads(payload)
         devices[uid] = {"type": kind, "bands": status.get("bands", "").split()}
+        if uid in models:
+            devices[uid]["relay_driver"] = models[uid]
     return devices
 
 
@@ -231,19 +234,10 @@ def cost(old, new):
     return sum(old.get(k) != new.get(k) for k in old.keys() | new.keys())
 
 
-def relay_cost(old, new):
-    """Port/band changes including release, then physical device writes as a tiebreaker."""
-    writes = len((old.keys() ^ new.keys()) - VIRTUAL)  # Enter TEST or restore NORMAL.
-    changes = sum(old[uid][0] is not None for uid in old.keys() - new.keys() - VIRTUAL)
-    for uid, (port, band) in new.items():
-        if uid in VIRTUAL:
-            continue
-        old_port, old_band = old.get(uid, (None, None))
-        # A deselected termination already fits every band. Selected ports need the RX band.
-        if old_port != port or (port is not None and old_band != band):
-            writes += 1
-            changes += 1
-    return changes, writes
+def relay_cost(old, new, devices=None):
+    """Estimated relay output transitions, then required device commands."""
+    model = RelayModel(devices or {})
+    return model.transition(model.state(old), model.state(new))
 
 
 def discover_catalog(host, port, diagram_url, qualified=frozenset()):
@@ -526,22 +520,49 @@ def candidate_routes(manifest):
     return list(routes.values())
 
 
-def switching_distances(routes, devices, visits, current):
-    states = [settings(job, devices) for job in routes] + [current, {}]
-    # -2 is the current configuration; -1 is the final release to NORMAL.
-    # This upper bound on writes over the whole tour makes configuration
-    # changes the primary objective, with MODE/INTERNAL writes breaking ties.
-    scale = 2 * len(devices) * (visits + 1) + 1
+def switching_distances(routes, devices, visits, current, current_a1=None):
+    model = RelayModel(devices)
+    states = [model.state(settings(j, devices), j["frequencies"]) for j in routes]
+    states.extend((model.state(current, current_a1=current_a1), model.state({})))
+    # Lexicographic objective across the entire tour, including the final release.
+    max_writes = 2 * len(devices) + max(s.sweep_writes for s in states) + 2
+    scale = max_writes * (visits + 1) + 1
 
     @cache
     def distance(left, right):
-        changes, writes = relay_cost(states[left], states[right])
+        changes, writes = model.transition(states[left], states[right])
         return changes * scale + writes
 
     return distance
 
 
-def order_visits(original, distance, fixed=0):
+def switching_estimate(jobs, devices):
+    model = RelayModel(devices)
+    previous = model.state({})
+    changes = writes = 0
+    estimated = set()
+    for j in jobs:
+        wanted = settings(j, devices)
+        state = model.state(wanted, j["frequencies"])
+        transitions, commands = model.transition(previous, state)
+        changes += transitions
+        writes += commands
+        previous = state
+        estimated.update(
+            uid
+            for uid in wanted
+            if uid not in VIRTUAL
+            and devices[uid].get("relay_driver") not in KNOWN_DRIVERS
+        )
+    transitions, commands = model.transition(previous, model.state({}))
+    return dict(
+        output_changes=changes + transitions,
+        device_writes=writes + commands,
+        contact_estimate_devices=sorted(estimated),
+    )
+
+
+def order_visits(original, distance, fixed=0, extra_seed=None):
     """Compare the supplied order with nearest-neighbour and improve the entire tour."""
 
     def total(tour):
@@ -555,6 +576,8 @@ def order_visits(original, distance, fixed=0):
         tour.append(best)
         pending.remove(best)
     seeds = [original, tour, original[:fixed] + original[fixed:][::-1]]
+    if extra_seed is not None:
+        seeds.append(extra_seed)
     return min(
         (improve_order(seed.copy(), distance, fixed) for seed in seeds), key=total
     )
@@ -660,7 +683,11 @@ def optimize_schedule(jobs, candidates, devices, required, established):
     pairs = []
     for i, j in enumerate(candidates):
         pair = (j["endpoint"], j["band"])
-        group = (j["kind"], pair, tuple(j["frequencies"]))
+        group = (
+            "reference" if j["kind"] == "load-route" else j["kind"],
+            pair,
+            tuple(j["frequencies"]),
+        )
         pairs.append(pair)
         groups.append(group)
         alternatives[group].append(i)
@@ -668,8 +695,14 @@ def optimize_schedule(jobs, candidates, devices, required, established):
     preferred_pairs = {pair for pair, via in zip(pairs, bypass) if via}
     eligible = [via or pair not in preferred_pairs for pair, via in zip(pairs, bypass)]
     fixed = int(jobs[0]["kind"] in {"reference", "load-route"})
+    # Offer a path-ordered starting point alongside the greedy seeds. Only the
+    # cost of the resulting complete tour determines which one survives.
+    path_seed = tour[:fixed] + sorted(
+        tour[fixed:], key=lambda i: (candidates[i]["path"], candidates[i]["band"])
+    )
     while True:
-        tour = order_visits(tour, distance, fixed)
+        tour = order_visits(tour, distance, fixed, path_seed)
+        path_seed = None
         counts = Counter(uid for i in tour for uid in members[i])
         visits = Counter(pairs[i] for i in tour if eligible[i])
         used = set(tour)
@@ -682,7 +715,7 @@ def optimize_schedule(jobs, candidates, devices, required, established):
                 and not measured[current]
             )
             if pos >= fixed and not essential and redundant:
-                edit = pos, []
+                edit = pos, None, pos
                 break
             left = tour[pos - 1] if pos else -2
             right = tour[pos + 1] if pos + 1 < len(tour) else -1
@@ -694,18 +727,87 @@ def optimize_schedule(jobs, candidates, devices, required, established):
                     or not essential.issubset(members[other])
                 ):
                     continue
+                delta = distance(left, other) + distance(other, right) - edges
+                insertion = pos
+                # A cheaper alternative can be far from this visit. Score replacing
+                # the route AND moving it alongside any compatible part of the tour.
+                if pos >= fixed:
+                    removed = distance(left, right) - edges
+                    for gap in range(fixed, len(tour) + 1):
+                        if gap in (pos, pos + 1):
+                            continue
+                        before = tour[gap - 1] if gap else -2
+                        after = tour[gap] if gap < len(tour) else -1
+                        change = (
+                            removed
+                            + distance(before, other)
+                            + distance(other, after)
+                            - distance(before, after)
+                        )
+                        if change < delta:
+                            delta = change
+                            insertion = gap if gap < pos else gap - 1
                 score = (
                     -len(members[other] - counts.keys()),
                     int(bypass[current]) - int(bypass[other]),
                     int(measured[current]) - int(measured[other]),
-                    distance(left, other) + distance(other, right) - edges,
+                    delta,
                 )
                 if score < best_score:
-                    best_score, edit = score, (pos, [other])
+                    best_score, edit = score, (pos, other, insertion)
         if edit is None:
-            return [candidates[i] for i in tour]
-        pos, replacement = edit
-        tour[pos : pos + 1] = replacement
+            # Two neighbouring measurements may need to exchange responsibility
+            # for a branch. Neither route substitution is feasible on its own.
+            best_delta = 0
+            exchange = None
+            for pos, (first, second) in enumerate(zip(tour, tour[1:])):
+                if groups[first] == groups[second]:
+                    continue
+                needed = {
+                    uid
+                    for uid in members[first] | members[second]
+                    if counts[uid] == (uid in members[first]) + (uid in members[second])
+                }
+                left = tour[pos - 1] if pos else -2
+                right = tour[pos + 2] if pos + 2 < len(tour) else -1
+                old_cost = (
+                    distance(left, first)
+                    + distance(first, second)
+                    + distance(second, right)
+                )
+                for a in alternatives[groups[first]]:
+                    if (
+                        a in used
+                        or eligible[a] < eligible[first]
+                        or measured[a] < measured[first]
+                    ):
+                        continue
+                    missing = needed - members[a]
+                    for b in alternatives[groups[second]]:
+                        if (
+                            b in used
+                            or eligible[b] < eligible[second]
+                            or measured[b] < measured[second]
+                            or not missing.issubset(members[b])
+                        ):
+                            continue
+                        delta = (
+                            distance(left, a)
+                            + distance(a, b)
+                            + distance(b, right)
+                            - old_cost
+                        )
+                        if delta < best_delta:
+                            best_delta, exchange = delta, (pos, a, b)
+            if exchange is None:
+                return [candidates[i] for i in tour]
+            pos, a, b = exchange
+            tour[pos : pos + 2] = [a, b]
+            continue
+        pos, replacement, insertion = edit
+        tour.pop(pos)
+        if replacement is not None:
+            tour.insert(insertion, replacement)
 
 
 def connection_coverage(manifest, jobs):
@@ -744,7 +846,10 @@ def coverage_plan(manifest, candidates, established=frozenset()):
     members = {id(j): physical_devices(j) for j in candidates}
     bypass = {id(j): uses_bypass(j["path"]) for j in candidates}
     preferred_pairs = {(j["endpoint"], j["band"]) for j in candidates if bypass[id(j)]}
-    states = {id(j): settings(j, devices) for j in candidates}
+    model = RelayModel(devices)
+    states = {
+        id(j): model.state(settings(j, devices), j["frequencies"]) for j in candidates
+    }
     goals = set().union(*members.values())
     spots = [j for j in candidates if j["kind"] != "antenna"]
     spot_devices = set().union(*(members[id(j)] for j in spots))
@@ -756,13 +861,13 @@ def coverage_plan(manifest, candidates, established=frozenset()):
     ]
     remaining = set(goals)
     jobs = []
-    previous = {}
+    previous = model.state({})
 
     def add(job):
+        nonlocal previous
         jobs.append(job)
         remaining.difference_update(members[id(job)])
-        previous.clear()
-        previous.update(states[id(job)])
+        previous = states[id(job)]
 
     references = [j for j in spots if j["kind"] == "reference"]
     if references:
@@ -793,7 +898,7 @@ def coverage_plan(manifest, candidates, established=frozenset()):
             -len(gain - spot_devices),
             (j["band"], tuple(j["path"])) not in established,
             -len(gain),
-            relay_cost(previous, states[id(j)]),
+            model.transition(previous, states[id(j)]),
             len(j["path"]),
             j["endpoint"],
             j["band"],
@@ -823,7 +928,7 @@ def coverage_plan(manifest, candidates, established=frozenset()):
                     j["kind"] == "antenna",
                     -len(remaining & members[id(j)]),
                     j["kind"] == "screen",
-                    relay_cost(previous, states[id(j)]),
+                    model.transition(previous, states[id(j)]),
                     len(j["path"]),
                     j["band"],
                     j["path"],
@@ -849,5 +954,6 @@ def coverage_plan(manifest, candidates, established=frozenset()):
         route_catalog=manifest.get("route_catalog", manifest["jobs"]),
         coverage_targets=sorted(goals),
         no_vna_route=unroutable,
+        switching_estimate=switching_estimate(jobs, devices),
         **connection_coverage(manifest, jobs),
     )

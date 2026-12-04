@@ -345,7 +345,7 @@ def isolate_route(station, job, point, candidates, medians, limit, *, archive=No
                         not (same_load and not result["controls"]),
                         not uses_bypass(other["path"]),
                         -gain,
-                        station.switching_cost(other),
+                        station.switching_cost(other, frequency=freq),
                         len(other["path"]),
                         other["path"],
                         other,
