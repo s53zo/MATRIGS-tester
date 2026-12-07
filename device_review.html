@@ -600,6 +600,7 @@
           </button>
           <div class="heading">
             <h2 id="mr-name" tabindex="-1"></h2>
+            <button type="button" id="mr-compare" hidden>Compare routes</button>
             <button type="button" id="mr-test">Test this device</button>
             <button type="button" id="mr-exact" hidden>
               Recheck this exact route
@@ -611,6 +612,16 @@
           <label class="field" id="mr-route-wrap"
             >Measurement route<select id="mr-route"></select
           ></label>
+          <section id="mr-comparison" class="chart-panel" hidden aria-labelledby="mr-cmp-title">
+            <h3 id="mr-cmp-title">Compare routes</h3>
+            <p class="summary">Spot readings for fault isolation. Results expire one hour after completion and stay outside measurement history.</p>
+            <label class="field">Frequency (kHz)<input id="mr-cmp-frequency" type="number" step="0.001"></label>
+            <p id="mr-cmp-target"></p>
+            <div class="scroll"><table><thead><tr><th>Route</th><th>SWR</th><th>R (Ω)</th><th>X (Ω)</th></tr></thead><tbody id="mr-cmp-rows"></tbody></table></div>
+            <p id="mr-cmp-status" role="status"></p>
+            <button id="mr-cmp-run" type="button" disabled>Run comparison</button>
+            <button id="mr-cmp-new" type="button" hidden>New comparison</button>
+          </section>
           <section class="chart-panel" aria-labelledby="mr-chart-title">
             <div class="heading">
               <h3 id="mr-chart-title">SWR history</h3>
@@ -1235,11 +1246,157 @@
             .sort((a, b) => a.dy - b.dy || a.dx - b.dx)[0];
           next?.button.focus();
         };
+        let comparisonKey = "", comparisonVersion = 0, comparisonPlan, comparisonTimer,
+          comparisonToken, comparisonRunning = false, comparisonRequest;
+        function comparisonStorage() { return "matrigs-comparison-" + selected; }
+        function rememberComparison(value) {
+          try {
+            if (value) sessionStorage.setItem(comparisonStorage(), JSON.stringify(value));
+            else sessionStorage.removeItem(comparisonStorage());
+          } catch {}
+        }
+        function savedComparison(name) {
+          try { return JSON.parse(sessionStorage.getItem("matrigs-comparison-" + name)); }
+          catch { return null; }
+        }
+        function comparisonContext(rid) {
+          get("compare").hidden = !rid;
+          const key = selected + "/" + rid;
+          if (key === comparisonKey) return;
+          comparisonKey = key;
+          comparisonVersion++;
+          clearTimeout(comparisonTimer);
+          comparisonPlan = comparisonRequest = comparisonToken = null;
+          comparisonRunning = false;
+          get("comparison").hidden = true;
+          get("cmp-rows").replaceChildren();
+          const saved = savedComparison(selected);
+          if (saved && saved.route === rid) {
+            comparisonToken = saved.id;
+            get("comparison").hidden = false;
+            pollComparison(comparisonVersion);
+          }
+        }
+        function compareRows(rows, editable) {
+          const elements = rows.map(row => {
+            const tr = document.createElement("tr"), td = document.createElement("td");
+            const label = document.createElement("label");
+            if (editable) {
+              const box = document.createElement("input");
+              box.type = "checkbox"; box.value = row.id; box.checked = true;
+              box.onchange = () => { comparisonRequest = null; updateComparisonButton(); };
+              label.append(box);
+            }
+            label.append(document.createTextNode(" " + row.number + ". " + row.reason));
+            const details = document.createElement("details"), summary = document.createElement("summary");
+            summary.textContent = "Full path";
+            details.append(summary, document.createTextNode(row.path.join(" → ")));
+            td.append(label, details);
+            if (row.error) td.append(document.createTextNode(row.error));
+            tr.append(td);
+            for (const [field, digits] of [["SWR",3],["R",2],["X",2]]) {
+              const cell = document.createElement("td");
+              cell.textContent = row.reading ? row.reading[field].toFixed(digits) : "—";
+              tr.append(cell);
+            }
+            return tr;
+          });
+          get("cmp-rows").replaceChildren(...elements);
+        }
+        function updateComparisonButton() {
+          get("cmp-run").disabled = comparisonRunning || busy || station?.busy || !!station?.active ||
+            !comparisonPlan || !get("cmp-rows").querySelector("input:checked");
+        }
+        async function previewComparison(frequency) {
+          const version = ++comparisonVersion;
+          clearTimeout(comparisonTimer);
+          comparisonPlan = comparisonRequest = comparisonToken = null;
+          comparisonRunning = false;
+          get("comparison").hidden = false;
+          get("cmp-target").textContent = "";
+          get("cmp-rows").replaceChildren();
+          get("cmp-run").hidden = false;
+          get("cmp-new").hidden = true;
+          updateComparisonButton();
+          get("cmp-frequency").disabled = route.limits[0] === route.limits[1];
+          get("cmp-status").textContent = "Finding comparable routes…";
+          const query = new URLSearchParams({route:get("route").value,device:selected});
+          if (frequency !== undefined) query.set("frequency", frequency);
+          try {
+            const plan = await api("/api/comparison-plan?" + query);
+            if (version !== comparisonVersion) return;
+            comparisonPlan = plan;
+            get("cmp-frequency").value = khz(plan.frequency);
+            get("cmp-target").textContent = "VNA-RE → " + plan.endpoint;
+            compareRows(plan.rows, true);
+            get("cmp-status").textContent = plan.rows.length === 1 ?
+              "Only the original path is available at this frequency." : "Select the paths to measure.";
+            updateComparisonButton();
+          } catch (e) { if (version === comparisonVersion) get("cmp-status").textContent = e.message; }
+        }
+        async function pollComparison(version) {
+          get("cmp-new").hidden = get("cmp-run").hidden = true;
+          get("cmp-frequency").disabled = true;
+          try {
+            const result = await api("/api/comparisons/" + comparisonToken);
+            if (version !== comparisonVersion) return;
+            comparisonRunning = result.state === "running";
+            get("cmp-target").textContent = "VNA-RE → " + result.endpoint;
+            get("cmp-frequency").value = khz(result.frequency);
+            compareRows(result.rows, false);
+            get("cmp-status").textContent = [result.error, comparisonRunning ?
+               "Comparison running…" : result.interpretation].filter(Boolean).join(" ");
+            if (comparisonRunning) comparisonTimer = setTimeout(() => pollComparison(version), 800);
+            else { get("cmp-new").hidden = false; refreshOverview(); }
+          } catch (e) {
+            if (version !== comparisonVersion) return;
+            get("cmp-status").textContent = e.message;
+            if (e.status === 404) {
+              rememberComparison(null); comparisonToken = null; comparisonRunning = false;
+              get("cmp-new").hidden = false;
+            } else comparisonTimer = setTimeout(() => pollComparison(version), 2500);
+          }
+        }
+        get("compare").onclick = () => {
+          if (!get("comparison").hidden) { get("comparison").hidden = true; return; }
+          get("comparison").hidden = false;
+          if (comparisonToken) { clearTimeout(comparisonTimer); pollComparison(++comparisonVersion); }
+          else previewComparison();
+        };
+        get("cmp-frequency").onchange = () => previewComparison(Math.round(get("cmp-frequency").valueAsNumber * 1000));
+        get("cmp-new").onclick = () => { rememberComparison(null); previewComparison(); };
+        get("cmp-run").onclick = async () => {
+          if (!comparisonPlan || comparisonRunning) return;
+          const version = comparisonVersion;
+          const chosen = Array.from(get("cmp-rows").querySelectorAll("input:checked"), el => el.value);
+          comparisonRequest ||= {id:requestId(),route:get("route").value,device:selected,
+                                frequency:comparisonPlan.frequency,selected:chosen};
+          const request = comparisonRequest;
+          rememberComparison({id:request.id, route:request.route});
+          comparisonRunning = true; updateComparisonButton();
+          get("cmp-frequency").disabled = true;
+          get("cmp-rows").querySelectorAll("input").forEach(box => box.disabled = true);
+          try {
+            const reply = await api("/api/comparisons",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
+            try { sessionStorage.setItem("matrigs-comparison-"+request.device, JSON.stringify({id:reply.id,route:request.route})); } catch {}
+            if (version !== comparisonVersion) return;
+            comparisonToken = reply.id;
+            pollComparison(version);
+          } catch (e) {
+            if (version !== comparisonVersion) return;
+            if (e.status) rememberComparison(null);
+            comparisonRunning=false; updateComparisonButton();
+            get("cmp-rows").querySelectorAll("input").forEach(box => box.disabled = false);
+            get("cmp-frequency").disabled = route.limits[0] === route.limits[1];
+            get("cmp-status").textContent=e.message;
+          }
+        };
         function openDevice(name, rid) {
           hideTip();
           const inputs = catalog.devices[name]?.inputs;
           if (inputs) name = inputs.find(input => catalog.devices[input].routes.some(choice => choice.id === rid)) || inputs[0];
           selected = name;
+          if (!catalog.devices[name].routes.length) comparisonContext("");
           showDeviceFindings(name);
           const device = catalog.devices[name];
           const siblings = catalog.devices[device.parent]?.inputs || [];
@@ -1430,6 +1587,7 @@
             !viewingRun(active) || lastRunState?.id !== active?.id;
           if (!get("live").hidden) drawRun(lastRunState);
           route = catalog.routes[id];
+          comparisonContext(id);
           get("exact").hidden =
             !get("form-area").hidden || !route?.last_measured;
           get("form").hidden = !route;
@@ -1542,6 +1700,7 @@
           updateActions();
         }
         function updateActions() {
+          updateComparisonButton();
           const occupied =
             busy ||
             Boolean(station?.active) ||
@@ -2145,7 +2304,7 @@
             saved = JSON.parse(sessionStorage.getItem("matrigs-manual"));
           } catch {}
           if (name && Object.hasOwn(catalog.devices, name)) {
-            const rid = saved?.device === name ? saved.route : null;
+            const rid = saved?.device === name ? saved.route : savedComparison(name)?.route;
             openDevice(name, rid);
           }
           if (saved && saved.id && saved.route) {

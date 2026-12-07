@@ -44,6 +44,7 @@ from daily_report import (
     records,
     station_history,
 )
+from route_comparison import Sessions, alternatives
 from station_overview import offline_device, route_id, summarize
 from measure_v11 import (
     A1_80_COVERAGE,
@@ -216,6 +217,7 @@ class Measurements:
         self.manual = data / "manual"
         self.history = data / "daily"
         self.checks = data / "full-checks"
+        self.comparisons = Sessions()
         self.summary_cache = None
         self.broker, self.port = broker, port
         self.routes = {route_id(j): j for j in candidate_routes(plan)}
@@ -807,6 +809,80 @@ class Measurements:
             self.manual, body, manifest, dict(total=len(fs), endpoint=job["endpoint"])
         )
 
+    def comparison_plan(self, rid, device, frequency=None):
+        if (
+            not isinstance(rid, str)
+            or rid not in self.routes
+            or not isinstance(device, str)
+        ):
+            raise ValueError("Choose a current measurement route.")
+        job = self.routes[rid]
+        if device != job["endpoint"] and device not in physical_devices(job):
+            raise ValueError("The route does not cross this device.")
+        recent = max(
+            (item for item in self.full_runs() if item[2]["state"] == "finished"),
+            key=lambda item: item[0],
+            default=None,
+        )
+        meta = recent[2] if recent else {}
+        cases = [c for c in meta.get("isolation", ()) if key(c) == key(job)]
+        frequency = (
+            (cases[0]["frequency"] if cases else job["frequencies"][0])
+            if frequency is None
+            else frequency
+        )
+        frequencies(job, dict(start=frequency, stop=frequency, points=1))
+        case = next(
+            (c for c in cases if c["frequency"] == frequency and c.get("narrowed")), {}
+        )
+        rows = alternatives(
+            self.routes, rid, device, self.plan["devices"], case.get("suspects", [])
+        )
+        for number, row in enumerate(rows, 1):
+            row["number"] = number
+        return dict(
+            endpoint=job["endpoint"],
+            frequency=frequency,
+            rows=rows,
+            limit=meta.get("reference_limit", 1.5),
+        )
+
+    def start_comparison(self, body):
+        if (
+            not isinstance(body, dict)
+            or set(body) != {"id", "route", "device", "frequency", "selected"}
+            or not isinstance(body["id"], str)
+            or not RUN_ID.fullmatch(body["id"])
+        ):
+            raise ValueError("Invalid comparison request.")
+        token = body["id"]
+        if self.comparisons.existing(token, body):
+            return token
+        if type(body["frequency"]) is not int:
+            raise ValueError("Choose a frequency in whole Hz.")
+        plan = self.comparison_plan(body["route"], body["device"], body["frequency"])
+        selected = body["selected"]
+        if (
+            not isinstance(selected, list)
+            or not 1 <= len(selected) <= 5
+            or not all(isinstance(s, str) for s in selected)
+        ):
+            raise ValueError("Select one to five routes.")
+        rows = [r for r in plan["rows"] if r["id"] in selected]
+        if len(rows) != len(selected):
+            raise ValueError(
+                "The available routes changed. Preview the comparison again."
+            )
+        plan.update(
+            rows=rows,
+            jobs=[
+                dict(self.routes[r["id"]], frequencies=[plan["frequency"]])
+                for r in rows
+            ],
+            diagram=self.plan.get("diagram"),
+        )
+        return self.comparisons.start(token, body, plan, self.broker, self.port)
+
     def start_full(self, body):
         if not isinstance(body, dict) or set(body) != {"id"}:
             raise ValueError("Measure all takes a request ID.")
@@ -1000,6 +1076,7 @@ class StationCatalog:
                 app = Measurements(
                     read_json(self.file), self.data, self.broker, self.port
                 )
+                app.comparisons = self.app.comparisons
                 app.guard = self.app.guard
                 self.app, self.stamp = app, stamp
             return self.app
@@ -1063,6 +1140,31 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(
                         400, {"error": "Cannot match the archived measurement."}
                     )
+        if path == "/api/comparison-plan":
+            values = parse_qs(urlsplit(self.path).query)
+            try:
+                freq = int(values["frequency"][0]) if "frequency" in values else None
+                return self.reply(
+                    200,
+                    app.comparison_plan(
+                        values.get("route", [""])[0],
+                        values.get("device", [""])[0],
+                        freq,
+                    ),
+                )
+            except ValueError as err:
+                return self.reply(400, {"error": str(err)})
+        if path.startswith("/api/comparisons/"):
+            token = path.removeprefix("/api/comparisons/")
+            try:
+                return self.reply(200, app.comparisons.status(token))
+            except KeyError:
+                return self.reply(
+                    404,
+                    {
+                        "error": "This temporary comparison is unavailable or has expired."
+                    },
+                )
         if path.startswith("/api/tests/"):
             token = path.removeprefix("/api/tests/")
             if RUN_ID.fullmatch(token):
@@ -1075,7 +1177,7 @@ class Handler(BaseHTTPRequestHandler):
     do_HEAD = do_GET
 
     def do_POST(self):
-        if self.path not in {"/api/tests", "/api/checks"}:
+        if self.path not in {"/api/tests", "/api/checks", "/api/comparisons"}:
             return self.reply(404, {"error": "Unknown action."})
         host = self.headers.get("Host", "")
         address, port = self.connection.getsockname()[:2]
@@ -1094,7 +1196,11 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < length <= 2048:
                 raise ValueError("Invalid measurement request length.")
             app = self.server.catalog.current()
-            start = app.start_full if self.path == "/api/checks" else app.start
+            start = {
+                "/api/tests": app.start,
+                "/api/checks": app.start_full,
+                "/api/comparisons": app.start_comparison,
+            }[self.path]
             token = start(json.loads(self.rfile.read(length)))
         except (ValueError, UnicodeError) as exc:
             return self.reply(400, {"error": str(exc)})
